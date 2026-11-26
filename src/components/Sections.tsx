@@ -1,6 +1,7 @@
 "use client";
 
 import { profile, stack, projects } from "@/data/profile";
+import { BASE } from "@/lib";
 import Reveal from "./Reveal";
 import Console from "./Console";
 
@@ -16,7 +17,23 @@ export function About() {
   return (
     <section id="sobre" className="scroll-mt-14 border-t border-line">
       <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-24 sm:px-8 md:py-32 lg:grid-cols-[1fr_1.5fr]">
-        <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Sobre</h2>
+        <div>
+          <div className="lg:sticky lg:top-24">
+            <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Sobre</h2>
+            <Reveal delay={0.05}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE}/joao.webp`}
+                alt="Retrato de João Crestani"
+                width={704}
+                height={880}
+                loading="lazy"
+                decoding="async"
+                className="mt-10 aspect-[4/5] w-full max-w-[300px] border border-line object-cover sm:max-w-[360px]"
+              />
+            </Reveal>
+          </div>
+        </div>
         <div>
           <Reveal>
             <p className="text-2xl leading-snug tracking-[-0.015em] sm:text-[1.75rem]">
