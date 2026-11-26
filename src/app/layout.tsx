@@ -1,0 +1,45 @@
+import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import { profile } from "@/data/profile";
+import SmoothScroll from "@/components/SmoothScroll";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: `${profile.short} — ${profile.role}`,
+  description: `${profile.bio}`,
+  authors: [{ name: profile.name, url: profile.links.github }],
+  keywords: ["João Crestani", "desenvolvedor web", "analista de sistemas", "Ji-Paraná", "Rondônia", "Next.js", "React", "TypeScript"],
+  openGraph: {
+    title: `${profile.short} — ${profile.role}`,
+    description: profile.tagline,
+    type: "website",
+    locale: "pt_BR",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0c0d12",
+  colorScheme: "dark",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  address: { "@type": "PostalAddress", addressLocality: "Ji-Paraná", addressRegion: "RO", addressCountry: "BR" },
+  sameAs: [profile.links.github, profile.links.linkedin].filter(Boolean),
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className="noise min-h-dvh bg-bg text-fg">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <SmoothScroll />
+        {children}
+      </body>
+    </html>
+  );
+}
