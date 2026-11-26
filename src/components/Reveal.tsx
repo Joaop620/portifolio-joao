@@ -14,25 +14,38 @@ export default function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay }}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, ease: [0.2, 0, 0, 1], delay }}
     >
       {children}
     </motion.div>
   );
 }
 
-export function SectionTitle({ index, eyebrow, title }: { index: string; eyebrow: string; title: string }) {
+// Seção em grid de 12 colunas: rótulo à esquerda, conteúdo à direita.
+export function Section({
+  id,
+  index,
+  label,
+  children,
+}: {
+  id: string;
+  index: string;
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <Reveal className="mb-12 flex flex-col gap-3">
-      <p className="flex items-center gap-3 font-mono text-xs tracking-[0.25em] text-accent uppercase">
-        <span>{index}</span>
-        <span className="h-px w-8 bg-accent/50" />
-        <span>{eyebrow}</span>
-      </p>
-      <h2 className="max-w-2xl text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">{title}</h2>
-    </Reveal>
+    <section id={id} className="scroll-mt-16 border-t border-line">
+      <div className="mx-auto grid max-w-[1280px] gap-y-8 px-4 py-20 sm:px-8 md:grid-cols-12 md:py-28">
+        <div className="md:col-span-3">
+          <p className="sticky top-20 font-mono text-xs text-muted">
+            <span className="text-dim">{index}</span> {label}
+          </p>
+        </div>
+        <div className="md:col-span-9">{children}</div>
+      </div>
+    </section>
   );
 }

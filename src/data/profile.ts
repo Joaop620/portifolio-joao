@@ -1,148 +1,116 @@
-// Todas as informações do portfólio ficam aqui — edite este arquivo para atualizar o site.
+// Conteúdo do site. Edite este arquivo para atualizar textos, links e projetos.
 
 export const profile = {
   name: "João Paulo Crestani Ferreira",
   short: "João Crestani",
   handle: "Joaop620",
-  role: "Analista de Sistemas & Desenvolvedor Web",
-  location: "Ji-Paraná, Rondônia — Brasil",
-  tagline: "De Ji-Paraná (RO) para o mundo, um commit por vez.",
-  bio: "Graduado em Análise e Desenvolvimento de Sistemas. Construo sites e aplicações web rápidas, acessíveis e com identidade — de pontos de cultura a negócios de turismo em Portugal. Gosto de transformar ideias de pessoas reais em produtos digitais que funcionam.",
+  role: "Analista de Sistemas e Desenvolvedor Web",
+  education: "Graduado em Análise e Desenvolvimento de Sistemas",
+  city: "Ji-Paraná, RO, Brasil",
+  coords: "10°52′S 61°56′W",
+  timezone: "America/Porto_Velho",
   available: true,
   links: {
     github: "https://github.com/Joaop620",
-    // Preencha para exibir no site:
-    linkedin: "",
+    source: "https://github.com/Joaop620/portifolio-joao",
+    // Preencha para exibir na seção de contato:
     email: "",
-    whatsapp: "",
+    linkedin: "",
+    whatsapp: "", // apenas números, com DDI. Ex.: 5569999999999
   },
 };
 
 export type Project = {
-  slug: string;
   title: string;
-  kind: string;
+  type: string;
   year: string;
   description: string;
   stack: string[];
   repo: string;
   live?: string;
-  featured?: boolean;
-  accent: string; // cor em oklch para o brilho do card
 };
 
 const gh = (r: string) => `https://github.com/Joaop620/${r}`;
 
 export const projects: Project[] = [
   {
-    slug: "respirartes",
     title: "Coletivo Respirartes",
-    kind: "Site institucional",
+    type: "Site institucional",
     year: "2026",
-    description:
-      "Site oficial do Coletivo Respirartes, Ponto de Cultura de Ji-Paraná (RO). Agenda, projetos e a história do coletivo num site leve e responsivo.",
-    stack: ["HTML", "CSS", "JavaScript", "SEO"],
-    repo: gh("respirartes-site"),
-    featured: true,
-    accent: "oklch(0.75 0.18 330)",
-  },
-  {
-    slug: "cantinho-da-agonia",
-    title: "Cantinho da Agonia",
-    kind: "Plataforma de reservas",
-    year: "2026",
-    description:
-      "Site de reservas diretas para a casa T2 Cantinho da Agonia, em Viana do Castelo (Portugal). HTML/CSS/JS puro, com backend serverless opcional.",
-    stack: ["JavaScript", "Serverless", "i18n", "MIT"],
-    repo: gh("cantinho-da-agonia"),
-    featured: true,
-    accent: "oklch(0.78 0.15 200)",
-  },
-  {
-    slug: "jua-agency",
-    title: "Juá Agency",
-    kind: "Site de agência",
-    year: "2026",
-    description:
-      "Site para agência digital com foco em performance, animações e conversão.",
-    stack: ["TypeScript", "React", "Tailwind"],
-    repo: gh("site-jua-agency"),
-    featured: true,
-    accent: "oklch(0.8 0.17 140)",
-  },
-  {
-    slug: "chacara-divina-luz",
-    title: "Chácara Divina Luz",
-    kind: "Landing page",
-    year: "2026",
-    description:
-      "Presença digital para espaço de eventos e lazer, com galeria e contato direto.",
+    description: "Site oficial do Coletivo Respirartes, Ponto de Cultura de Ji-Paraná (RO).",
     stack: ["HTML", "CSS", "JavaScript"],
-    repo: gh("chacara-divina-luz"),
-    accent: "oklch(0.82 0.15 85)",
+    repo: gh("respirartes-site"),
   },
   {
-    slug: "tasksmonthly",
-    title: "TasksMonthly",
-    kind: "Automação",
+    title: "Cantinho da Agonia",
+    type: "Reservas diretas",
     year: "2026",
-    description: "Scripts em Shell para automatizar rotinas e tarefas mensais.",
-    stack: ["Shell", "Bash", "Automação"],
+    description:
+      "Site de reservas diretas para a casa T2 Cantinho da Agonia, em Viana do Castelo, Portugal. HTML, CSS e JavaScript puros, com backend serverless opcional.",
+    stack: ["JavaScript", "Serverless"],
+    repo: gh("cantinho-da-agonia"),
+  },
+  {
+    title: "Juá Agency",
+    type: "Site de agência",
+    year: "2026",
+    description: "Site institucional para a Juá Agency.",
+    stack: ["TypeScript"],
+    repo: gh("site-jua-agency"),
+  },
+  {
+    title: "Chácara Divina Luz",
+    type: "Site institucional",
+    year: "2026",
+    description: "Site da Chácara Divina Luz.",
+    stack: ["HTML", "CSS"],
+    repo: gh("chacara-divina-luz"),
+  },
+  {
+    title: "TasksMonthly",
+    type: "Automação",
+    year: "2026",
+    description: "Scripts para rotinas mensais.",
+    stack: ["Shell"],
     repo: gh("tasksmonthly"),
-    accent: "oklch(0.7 0.05 260)",
   },
   {
-    slug: "lua-design",
     title: "Lua Design",
-    kind: "Portfólio",
+    type: "Portfólio",
     year: "2025",
-    description: "Site portfólio feito para uma designer — layout editorial e foco nas imagens.",
-    stack: ["TypeScript", "React"],
+    description: "Site portfólio feito para uma designer.",
+    stack: ["TypeScript"],
     repo: gh("lua-design-portfolio"),
-    accent: "oklch(0.75 0.14 290)",
   },
   {
-    slug: "calculadora-angular",
     title: "Calculadora Angular",
-    kind: "App",
+    type: "Aplicação",
     year: "2025",
-    description: "Primeiro projeto em Angular: componentes, bindings e estado.",
+    description: "Primeiro projeto feito em Angular.",
     stack: ["Angular", "TypeScript"],
     repo: gh("calculadora-angular"),
-    accent: "oklch(0.7 0.2 25)",
   },
   {
-    slug: "organofamiliar",
-    title: "OrganoFamiliar",
-    kind: "App",
-    year: "2024",
-    description: "Organograma para organização familiar — quem é quem e quem faz o quê.",
-    stack: ["JavaScript", "DOM"],
-    repo: gh("OrganoFamiliar"),
-    accent: "oklch(0.78 0.12 170)",
-  },
-  {
-    slug: "todo",
     title: "To-Do List",
-    kind: "App",
+    type: "Aplicação",
     year: "2025",
-    description: "Lista de tarefas com persistência local e interface limpa.",
-    stack: ["JavaScript", "LocalStorage"],
+    description: "Lista de tarefas.",
+    stack: ["JavaScript"],
     repo: gh("To-Do-List"),
-    accent: "oklch(0.75 0.1 230)",
+  },
+  {
+    title: "OrganoFamiliar",
+    type: "Aplicação",
+    year: "2024",
+    description: "Organograma feito para organização familiar.",
+    stack: ["JavaScript"],
+    repo: gh("OrganoFamiliar"),
   },
 ];
 
-export const stack = {
-  "Front-end": ["TypeScript", "React", "Next.js", "Angular", "Tailwind CSS", "HTML5", "CSS3", "Motion"],
-  "Back-end & Infra": ["Node.js", "Serverless", "REST APIs", "Git", "GitHub Actions", "Vercel", "Supabase"],
-  "Sistemas": ["Análise de requisitos", "Modelagem de dados", "UML", "Shell / Bash", "SQL"],
-  "Produto": ["UI/UX", "SEO", "Acessibilidade", "Performance", "Figma"],
-};
-
-export const timeline = [
-  { year: "2026", title: "Projetos para clientes no Brasil e em Portugal", text: "Sites institucionais, reservas diretas e agência digital." },
-  { year: "2025", title: "React, TypeScript e Angular", text: "Portfólios e apps com tipagem forte e componentização." },
-  { year: "ADS", title: "Graduação em Análise e Desenvolvimento de Sistemas", text: "Base sólida em engenharia de software, banco de dados e análise." },
-  { year: "2024", title: "Primeiros commits públicos", text: "Projetos em JavaScript puro para resolver problemas reais." },
+export const stack: { group: string; items: string[] }[] = [
+  { group: "Linguagens", items: ["TypeScript", "JavaScript", "HTML", "CSS", "SQL", "Shell"] },
+  { group: "Frameworks", items: ["Next.js", "React", "Angular", "Tailwind CSS"] },
+  { group: "Ferramentas", items: ["Git", "GitHub Actions", "Vercel", "Figma"] },
+  { group: "Sistemas", items: ["Levantamento de requisitos", "Modelagem de dados", "UML"] },
 ];

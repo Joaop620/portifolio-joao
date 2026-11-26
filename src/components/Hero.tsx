@@ -1,102 +1,85 @@
 "use client";
 
 import { motion } from "motion/react";
-import { profile } from "@/data/profile";
-import ShaderBackground from "./ShaderBackground";
-import Terminal from "./Terminal";
+import { profile, projects } from "@/data/profile";
+import DotField from "./DotField";
+import LocalTime from "./LocalTime";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
-function Words({ text, delay = 0, className = "" }: { text: string; delay?: number; className?: string }) {
-  return (
-    <span className={className}>
-      {text.split(" ").map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-          <motion.span
-            className="inline-block"
-            initial={{ y: "110%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.9, ease, delay: delay + i * 0.06 }}
-          >
-            {w}&nbsp;
-          </motion.span>
-        </span>
-      ))}
-    </span>
-  );
-}
+const ease = [0.2, 0, 0, 1] as const;
 
 export default function Hero() {
+  const meta = [
+    { k: "Função", v: profile.role },
+    { k: "Base", v: <>{profile.city}<br /><span className="text-dim">{profile.coords}</span></> },
+    { k: "Hora local", v: <><LocalTime seconds /> <span className="text-dim">UTC−4</span></> },
+    {
+      k: "Status",
+      v: profile.available ? (
+        <span className="inline-flex items-center gap-2">
+          <span className="size-1.5 bg-signal" /> Aceitando projetos
+        </span>
+      ) : (
+        "Agenda fechada"
+      ),
+    },
+  ];
+
   return (
-    <section className="relative flex min-h-dvh items-center overflow-hidden pt-28 pb-16">
-      <ShaderBackground />
-      <div className="grid-bg pointer-events-none absolute inset-0" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
-
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr]">
+    <section className="relative overflow-hidden pt-14">
+      <DotField />
+      <div className="relative mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-[1280px] flex-col justify-between px-4 pt-16 pb-0 sm:px-8 md:pt-24">
         <div>
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-3 py-1 text-xs text-muted backdrop-blur"
-          >
-            {profile.available && (
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex size-2 rounded-full bg-accent" />
-              </span>
-            )}
-            Disponível para novos projetos · {profile.location}
-          </motion.div>
-
-          <h1 className="text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.04em]">
-            <Words text="Olá, eu sou" />
-            <br />
-            <Words text="João Crestani." delay={0.15} className="text-gradient" />
-          </h1>
-
           <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease, delay: 0.5 }}
-            className="mt-6 max-w-xl text-lg leading-relaxed text-muted"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, ease }}
+            className="mb-8 font-mono text-xs text-muted"
           >
-            <span className="text-fg">{profile.role}.</span> {profile.tagline}
+            Portfólio / {new Date().getFullYear()} / {String(projects.length).padStart(2, "0")} projetos
           </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
+          <h1 className="text-[clamp(3rem,11vw,10.5rem)] leading-[0.86] font-medium tracking-[-0.055em]">
+            {["João", "Crestani"].map((w, i) => (
+              <span key={w} className="block overflow-hidden">
+                <motion.span
+                  className="block"
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.9, ease, delay: 0.1 + i * 0.08 }}
+                >
+                  {w}
+                  {i === 1 && <span className="text-signal">.</span>}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease, delay: 0.65 }}
-            className="mt-9 flex flex-wrap gap-3"
+            transition={{ duration: 0.6, ease, delay: 0.4 }}
+            className="mt-10 max-w-lg text-lg leading-relaxed text-muted"
           >
-            <a href="#projetos" className="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-3 text-sm font-medium text-bg transition hover:bg-accent">
-              Ver projetos
-              <span className="transition group-hover:translate-x-0.5">→</span>
-            </a>
-            <a href="#contato" className="inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-5 py-3 text-sm font-medium backdrop-blur transition hover:bg-white/10">
-              Vamos conversar
-            </a>
-          </motion.div>
+            Desenvolvo sites e sistemas web para empresas, projetos culturais e negócios locais, do levantamento de requisitos à
+            publicação.
+          </motion.p>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24, rotateX: 8 }}
-          animate={{ opacity: 1, y: 0, rotateX: 0 }}
-          transition={{ duration: 1.1, ease, delay: 0.35 }}
-          style={{ perspective: 1000 }}
+        <motion.dl
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, ease, delay: 0.55 }}
+          className="mt-16 grid grid-cols-2 border-t border-line md:grid-cols-4"
         >
-          <Terminal />
-        </motion.div>
+          {meta.map((m, i) => (
+            <div
+              key={m.k}
+              className={`py-5 pr-4 ${i % 2 === 1 ? "pl-4 md:pl-6" : ""} ${i > 0 ? "md:border-l md:border-line md:pl-6" : ""} ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line md:border-t-0" : ""}`}
+            >
+              <dt className="font-mono text-[11px] text-dim uppercase">{m.k}</dt>
+              <dd className="mt-2 text-sm leading-snug">{m.v}</dd>
+            </div>
+          ))}
+        </motion.dl>
       </div>
-
-      <a href="#projetos" aria-label="Rolar para baixo" className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-muted uppercase sm:flex">
-        scroll
-        <span className="h-10 w-px overflow-hidden bg-line">
-          <motion.span className="block h-1/2 w-full bg-accent" animate={{ y: ["-100%", "200%"] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }} />
-        </span>
-      </a>
     </section>
   );
 }

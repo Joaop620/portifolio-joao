@@ -6,20 +6,20 @@ import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: `${profile.short} — ${profile.role}`,
-  description: `${profile.bio}`,
+  title: `${profile.short} · ${profile.role}`,
+  description: `${profile.role} em ${profile.city}. Sites e sistemas web.`,
   authors: [{ name: profile.name, url: profile.links.github }],
   keywords: ["João Crestani", "desenvolvedor web", "analista de sistemas", "Ji-Paraná", "Rondônia", "Next.js", "React", "TypeScript"],
   openGraph: {
-    title: `${profile.short} — ${profile.role}`,
-    description: profile.tagline,
+    title: `${profile.short} · ${profile.role}`,
+    description: `${profile.role} em ${profile.city}.`,
     type: "website",
     locale: "pt_BR",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0d12",
+  themeColor: "#0a0a0a",
   colorScheme: "dark",
 };
 
@@ -35,7 +35,7 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="noise min-h-dvh bg-bg text-fg">
+      <body className="min-h-dvh bg-bg text-fg">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <SmoothScroll />
         {children}

@@ -1,37 +1,29 @@
-# João Crestani — Portfólio
+# João Crestani
 
-Portfólio pessoal de **João Paulo Crestani Ferreira**, Analista de Sistemas e Desenvolvedor Web de Ji-Paraná (RO).
+Portfólio de João Paulo Crestani Ferreira, analista de sistemas e desenvolvedor web em Ji-Paraná (RO).
 
 ## Stack
 
-- **Next.js 16** (App Router, exportação estática) + **React 19**
-- **TypeScript** strict
-- **Tailwind CSS v4** (tokens em OKLCH, `@theme`)
-- **Motion** (ex-Framer Motion) para animações e springs
-- **Lenis** para smooth scroll
-- **WebGL puro** — shader de aurora com domain-warping que reage ao mouse
-- Fontes **Geist Sans / Geist Mono**
-- Deploy automático no **GitHub Pages** via GitHub Actions
+- Next.js 16 (App Router, exportação estática) e React 19
+- TypeScript em modo strict
+- Tailwind CSS v4
+- Motion para transições
+- Lenis para rolagem
+- Canvas 2D para o campo de pontos do topo
+- Geist Sans e Geist Mono
 
-## Recursos
+## Conteúdo
 
-- Paleta de comandos `⌘K` / `Ctrl+K`
-- Terminal animado no hero
-- Cards de projeto em bento grid com tilt 3D e spotlight que segue o cursor
-- Barra de progresso de scroll, marquee de tecnologias, timeline
-- SEO com JSON-LD (`Person`), Open Graph e respeito a `prefers-reduced-motion`
+Textos, links, projetos e stack ficam em `src/data/profile.ts`. Para exibir e-mail, LinkedIn ou WhatsApp na seção de contato, basta preencher os campos em `links`.
 
-## Editar conteúdo
-
-Tudo fica em [`src/data/profile.ts`](src/data/profile.ts): bio, links (LinkedIn, e-mail, WhatsApp), projetos, stack e timeline.
-
-## Rodar localmente
+## Desenvolvimento
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Deploy
+## Publicação
 
-Todo push na `main` publica no GitHub Pages. Ative em **Settings → Pages → Source: GitHub Actions**.
+- Vercel: deploy automático a cada push na `main`.
+- GitHub Pages: workflow em `.github/workflows/deploy.yml` (ativar em Settings > Pages > Source: GitHub Actions).
