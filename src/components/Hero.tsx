@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "motion/react";
-import { profile } from "@/data/profile";
 import Globe from "./Globe";
 
 const ease = [0.2, 0, 0, 1] as const;
@@ -15,18 +14,6 @@ export default function Hero() {
       </div>
 
       <div className="pointer-events-none relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-4 pt-2 pb-16 sm:px-8 md:justify-center md:pt-0 md:pb-0">
-        {profile.available && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mb-4 flex items-center gap-2 text-sm text-muted md:mb-6"
-          >
-            <span className="size-1.5 rounded-full bg-signal" />
-            Disponível para novos projetos
-          </motion.p>
-        )}
-
         <h1 className="text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.88] font-medium tracking-[-0.045em]">
           {["João", "Crestani"].map((w, i) => (
             <span key={w} className="block overflow-hidden pb-[0.05em]">
