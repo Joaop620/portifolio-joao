@@ -15,16 +15,19 @@ Portfólio de João Paulo Crestani Ferreira, analista de sistemas e desenvolvedo
 
 ## O que o site faz
 
-- **Projetos** com capturas de página inteira dos sites publicados (em `public/projects/`). Ao passar o mouse, a imagem rola a página.
-- **Globo em WebGL** com 12.113 pontos gerados a partir do Natural Earth (`scripts/land-points.mjs`). A iluminação é calculada pela posição real do Sol no momento da visita. Ji-Paraná marcada, com arco até Viana do Castelo e a ISS na posição atual (api.wheretheiss.at).
-- **Atividade**: mapa de calor e commits recentes lidos da API pública do GitHub, com cache na sessão.
-- **Tecnologias por projeto**: grafo arrastável ligando cada projeto às tecnologias usadas.
-- **Terminal** com comandos (`help`, `projetos`, `abrir <n>`, `repos`, `log`, `iss`, `sol`, `sistema`, `contato`, `build`), histórico e autocompletar.
-- Atalhos: `1` a `4` para as seções, `0` para o topo, `/` para o terminal e `⌘K` para a busca.
+- **Projetos** com capturas de página inteira dos sites publicados (em `public/projects/`). Ao passar o mouse, ou sozinha no celular, a imagem rola a página.
+- **Estudos de caso** em `/projetos/<slug>/` para os projetos com o campo `case` em `src/data/profile.ts`: contexto, o que foi feito, resultado e depoimento.
+- **Depoimentos** em `testimonials`, no mesmo arquivo.
+- **Contato por WhatsApp**: o número fica em base64 em `profile.links.whatsapp` e o link é montado só no navegador, então o número não aparece na página nem no HTML.
+- **Globo em WebGL** com 12.113 pontos gerados a partir do Natural Earth (`scripts/land-points.mjs`), iluminado pela posição real do Sol. Carrega depois do resto da página.
+- **Atividade**: commits das últimas 12 semanas lidos direto dos repositórios pela API pública do GitHub, com os dias no fuso de Ji-Paraná.
+- **Tecnologias por projeto**: grafo arrastável (só em telas maiores).
+- **Terminal** com comandos (`help`, `projetos`, `abrir <n>`, `repos`, `log`, `iss`, `sol`, `sistema`, `contato`, `build`).
+- **Vercel Web Analytics** (`@vercel/analytics`). Precisa ser ativado no painel da Vercel, em Analytics.
 
 ## Conteúdo
 
-Textos, links, projetos e stack ficam em `src/data/profile.ts`. Para exibir e-mail, LinkedIn ou WhatsApp na seção de contato, basta preencher os campos em `links`.
+Textos, links, projetos, estudos de caso, depoimentos e stack ficam em `src/data/profile.ts`. Para trocar o WhatsApp, gere o base64 do número com DDI (`btoa("5569...")` no console do navegador) e cole em `links.whatsapp`.
 
 ## Desenvolvimento
 

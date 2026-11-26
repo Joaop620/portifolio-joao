@@ -38,3 +38,16 @@ export function distanceKm(a: [number, number], b: [number, number]) {
   const h = Math.sin(((lat2 - lat1) * r) / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
+
+/**
+ * Link do WhatsApp montado só no navegador, para o número não aparecer no HTML da página.
+ * Retorna null no servidor ou se não houver número configurado.
+ */
+export function whatsappUrl(encoded: string, message: string) {
+  if (typeof window === "undefined" || !encoded) return null;
+  try {
+    return `https://wa.me/${window.atob(encoded)}?text=${encodeURIComponent(message)}`;
+  } catch {
+    return null;
+  }
+}

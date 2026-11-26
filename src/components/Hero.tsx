@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import Globe from "./Globe";
+import LazyGlobe from "./LazyGlobe";
 
 const ease = [0.2, 0, 0, 1] as const;
 
@@ -10,7 +10,7 @@ export default function Hero() {
     <section className="relative flex flex-col overflow-hidden pt-14 md:min-h-dvh">
       {/* No celular o globo fica acima do texto; no computador, ao lado */}
       <div className="relative h-[46vh] max-h-[420px] min-h-[320px] md:absolute md:inset-y-0 md:top-14 md:right-0 md:left-[36%] md:h-auto md:max-h-none">
-        <Globe />
+        <LazyGlobe />
       </div>
 
       <div className="pointer-events-none relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-4 pt-2 pb-16 sm:px-8 md:justify-center md:pt-0 md:pb-0">

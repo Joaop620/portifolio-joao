@@ -4,6 +4,7 @@ import { profile, stack, projects } from "@/data/profile";
 import Reveal from "./Reveal";
 import Console from "./Console";
 import Portrait from "./Portrait";
+import WhatsAppLink from "./WhatsAppLink";
 
 export function About() {
   const years = projects.map((p) => Number(p.year));
@@ -70,11 +71,19 @@ export function ConsoleSection() {
         <div>
           <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Contato</h2>
           <p className="mt-8 max-w-sm leading-relaxed text-muted">
-            Para orçamentos ou dúvidas sobre algum projeto, fale comigo pelo GitHub. Se preferir, o terminal{" "}
-            <span className="lg:hidden">abaixo</span>
-            <span className="hidden lg:inline">ao lado</span> também lista meus projetos, commits e formas de contato.
+            Para orçamentos ou dúvidas sobre algum projeto, me mande uma mensagem no WhatsApp. Conte um pouco do que você precisa e eu
+            respondo por lá.
           </p>
-          <div className="mt-8 flex flex-col gap-3">
+          <WhatsAppLink className="mt-8 inline-flex items-center gap-3 bg-fg px-5 py-3 text-sm font-medium text-bg transition-colors hover:bg-signal">
+            Mandar mensagem no WhatsApp
+            <span aria-hidden>↗</span>
+          </WhatsAppLink>
+          <div className="mt-10 flex flex-col gap-3">
+            <p className="text-sm text-dim">
+              Também no GitHub. O terminal{" "}
+              <span className="lg:hidden">abaixo</span>
+              <span className="hidden lg:inline">ao lado</span> lista projetos e commits.
+            </p>
             {profile.links.email && (
               <a href={`mailto:${profile.links.email}`} className="w-fit border-b border-line pb-0.5 text-lg transition-colors hover:border-signal">
                 {profile.links.email}

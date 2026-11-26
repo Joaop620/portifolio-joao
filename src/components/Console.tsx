@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { profile, projects, stack } from "@/data/profile";
-import { fmtLat, fmtLon, subsolar, sunElevation } from "@/lib";
+import { fmtLat, fmtLon, subsolar, sunElevation, whatsappUrl } from "@/lib";
 import { useTelemetry } from "@/telemetry";
 import { ago, fetchActivity } from "@/github";
 
@@ -82,7 +82,8 @@ export default function Console() {
         const rows: Out[] = [{ kind: "link", text: `github     github.com/${profile.handle}`, href: l.github }];
         if (l.email) rows.unshift({ kind: "link", text: `email      ${l.email}`, href: `mailto:${l.email}` });
         if (l.linkedin) rows.push({ kind: "link", text: `linkedin   ${l.linkedin}`, href: l.linkedin });
-        if (l.whatsapp) rows.push({ kind: "link", text: `whatsapp   +${l.whatsapp}`, href: `https://wa.me/${l.whatsapp}` });
+        const wa = whatsappUrl(l.whatsapp, profile.whatsappMessage);
+        if (wa) rows.unshift({ kind: "link", text: "whatsapp   mandar mensagem ↗", href: wa });
         return print(...rows);
       }
       case "sol": {
