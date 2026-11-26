@@ -25,5 +25,5 @@ npm run dev
 
 ## Publicação
 
-- Vercel: deploy automático a cada push na `main`.
-- GitHub Pages: workflow em `.github/workflows/deploy.yml` (ativar em Settings > Pages > Source: GitHub Actions).
+- Produção: https://portifolio-joao-zeta.vercel.app (Vercel, deploy automático a cada push na `main`).
+- GitHub Pages (opcional): workflow manual em `.github/workflows/deploy.yml`. Requer ativar Settings > Pages > Source: GitHub Actions.
