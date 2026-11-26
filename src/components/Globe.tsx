@@ -401,7 +401,11 @@ export default function Globe() {
         tmp.copy(a).applyMatrix4(globe.matrixWorld);
         const facing = tmp.clone().normalize().dot(camera.position.clone().normalize());
         tmp.project(camera);
-        node.style.transform = `translate(${((tmp.x + 1) / 2) * w}px, ${((1 - tmp.y) / 2) * h}px)`;
+        const px = ((tmp.x + 1) / 2) * w;
+        node.style.transform = `translate(${px}px, ${((1 - tmp.y) / 2) * h}px)`;
+        // Troca o rótulo de lado só se ele não couber à direita do ponto
+        const lw = (node.firstElementChild as HTMLElement | null)?.offsetWidth ?? 120;
+        node.dataset.side = px + lw + 24 > w ? "left" : "right";
         node.style.opacity = facing > 0.15 && (i < anchors.length - 1 || issReady) ? "1" : "0";
       });
 
@@ -448,11 +452,11 @@ export default function Globe() {
           ref={(n) => {
             labels.current[i] = n;
           }}
-          className="pointer-events-none absolute top-0 left-0 z-10 opacity-0 transition-opacity duration-300"
+          className="group pointer-events-none absolute top-0 left-0 z-10 opacity-0 transition-opacity duration-300"
         >
-          <div className={`translate-x-4 -translate-y-1/2 border-l bg-bg/75 py-0.5 pr-2 pl-2 text-[11px] leading-tight whitespace-nowrap ${t.color.split(" ")[0]}`}>
+          <div className={`translate-x-4 -translate-y-1/2 border-l bg-bg/75 py-0.5 pr-2 pl-2 text-[11px] leading-tight whitespace-nowrap group-data-[side=left]:-translate-x-[calc(100%+1rem)] group-data-[side=left]:border-r group-data-[side=left]:border-l-0 group-data-[side=left]:text-right ${t.color.split(" ")[0]}`}>
             <span className={t.color.split(" ")[1]}>{t.code}</span>
-            <span className="block text-muted">{t.label}</span>
+            <span className="hidden text-muted sm:block">{t.label}</span>
           </div>
         </div>
       ))}

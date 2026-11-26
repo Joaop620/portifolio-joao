@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { projects, type Project } from "@/data/profile";
 import { BASE } from "@/lib";
 import { ago, useRepos, type Repo } from "@/github";
@@ -9,10 +9,27 @@ import Reveal from "./Reveal";
 
 const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
+/** Em telas de toque não existe hover: a captura rola sozinha enquanto o card está visível. */
+function useAutoPan() {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia("(hover: none)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return { ref, on };
+}
+
 function Card({ p, live, big }: { p: Project; live?: Repo; big?: boolean }) {
+  const pan = useAutoPan();
   return (
     <article className="group flex h-full flex-col">
       <a
+        ref={pan.ref}
         href={p.live ?? p.repo}
         target="_blank"
         rel="noreferrer"
@@ -26,7 +43,7 @@ function Card({ p, live, big }: { p: Project; live?: Repo; big?: boolean }) {
             alt={`Página inicial do site ${p.title}`}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover [object-position:50%_0%] transition-[object-position] duration-[6000ms] ease-in-out group-hover:[object-position:50%_100%]"
+            className={`absolute inset-0 h-full w-full object-cover [object-position:50%_0%] transition-[object-position] duration-[6000ms] ease-in-out group-hover:[object-position:50%_100%] ${pan.on ? "animate-pan" : ""}`}
           />
         )}
       </a>
@@ -68,16 +85,16 @@ export default function Projects() {
 
   return (
     <section id="projetos" className="scroll-mt-14 border-t border-line">
-      <div className="mx-auto max-w-[1400px] px-4 py-24 sm:px-8 md:py-32">
-        <div className="mb-14 grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
+      <div className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 md:py-32">
+        <div className="mb-10 grid gap-4 md:mb-14 md:grid-cols-[1fr_1fr] md:items-end md:gap-6">
           <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Projetos</h2>
           <p className="max-w-md text-muted md:justify-self-end">
-            Sites que estão no ar hoje, feitos para clientes e para projetos de extensão da faculdade. Passe o mouse sobre uma imagem para ver a
-            página inteira.
+            Sites que estão no ar hoje, feitos para clientes e para projetos de extensão da faculdade.
+            <span className="hidden [@media(hover:hover)]:inline"> Passe o mouse sobre uma imagem para ver a página inteira.</span>
           </p>
         </div>
 
-        <div className="grid gap-x-6 gap-y-16 lg:grid-cols-12">
+        <div className="grid gap-x-6 gap-y-12 sm:gap-y-16 lg:grid-cols-12">
           {withImage.map((p, i) => (
             <Reveal key={p.slug} delay={(i % 3) * 0.05} className={i < 2 ? "lg:col-span-6" : "lg:col-span-4"}>
               <Card p={p} live={liveOf(p)} big={i < 2} />
@@ -102,7 +119,8 @@ export default function Projects() {
           </Reveal>
         </div>
 
-        {/* Grafo */}
+        {/* Grafo: só em telas maiores, onde dá para explorar com o mouse */}
+        <div className="hidden md:block">
         <div className="mt-28 mb-8 grid gap-4 md:grid-cols-2 md:items-end">
           <h3 className="text-2xl font-medium tracking-[-0.03em] sm:text-3xl">Tecnologias por projeto</h3>
           <p className="max-w-md text-sm text-muted md:justify-self-end">
@@ -131,6 +149,7 @@ export default function Projects() {
               );
             })}
           </ul>
+        </div>
         </div>
       </div>
     </section>

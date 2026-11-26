@@ -220,5 +220,5 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
     };
   }, []);
 
-  return <canvas ref={ref} className="h-full w-full touch-none" aria-label="Grafo interativo ligando cada projeto às tecnologias usadas" />;
+  return <canvas ref={ref} className="h-full w-full touch-pan-y" aria-label="Grafo interativo ligando cada projeto às tecnologias usadas" />;
 }

@@ -12,6 +12,12 @@
   --color-muted: #9a958d;
   --color-dim: #615d57;
   --color-signal: #f25c26;
+
+  --animate-pan: pan 9s ease-in-out 0.6s infinite alternate;
+  @keyframes pan {
+    from { object-position: 50% 0%; }
+    to { object-position: 50% 100%; }
+  }
 }
 
 :root {
@@ -19,6 +25,7 @@
 }
 
 html {
+  overflow-x: clip;
   background: var(--color-bg);
   color: var(--color-fg);
   -webkit-font-smoothing: antialiased;
@@ -29,7 +36,7 @@ html.lenis, html.lenis body { height: auto; }
 
 body {
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {

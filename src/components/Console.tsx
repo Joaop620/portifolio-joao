@@ -179,7 +179,7 @@ export default function Console() {
         <span>Terminal</span>
         <span>{busy ? "consultando…" : "digite help"}</span>
       </div>
-      <div ref={screen} data-lenis-prevent className="h-[360px] overflow-y-auto px-4 py-3 font-mono text-[13px] leading-6 sm:h-[420px]">
+      <div ref={screen} data-lenis-prevent className="h-[300px] overflow-y-auto px-4 py-3 font-mono text-[13px] leading-6 sm:h-[420px]">
         {lines.map((l, i) => (
           <div key={i} className="whitespace-pre-wrap break-words">
             {l.kind === "in" && (
@@ -236,7 +236,7 @@ export default function Console() {
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full bg-transparent text-fg caret-signal outline-none focus-visible:outline-none"
+            className="w-full bg-transparent text-base text-fg caret-signal outline-none focus-visible:outline-none sm:text-[13px]"
             aria-label="Comando"
           />
         </form>

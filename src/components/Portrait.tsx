@@ -37,7 +37,7 @@ export default function Portrait() {
   };
 
   return (
-    <div ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className="relative mt-10 w-full max-w-[320px] sm:max-w-[400px] lg:max-w-[440px]">
+    <div ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className="relative mx-auto mt-8 w-full max-w-[320px] sm:max-w-[400px] md:mx-0 md:mt-10 lg:max-w-[440px]">
       <motion.div aria-hidden className="absolute -inset-[12%]" style={{ background: glow }} />
       <motion.div
         aria-hidden

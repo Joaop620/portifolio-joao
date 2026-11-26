@@ -15,8 +15,8 @@ export function About() {
   ];
 
   return (
-    <section id="sobre" className="scroll-mt-14 border-t border-line">
-      <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-24 sm:px-8 md:py-32 lg:grid-cols-[1fr_1.5fr]">
+    <section id="sobre" className="scroll-mt-14 overflow-x-clip border-t border-line">
+      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-20 sm:px-8 md:py-32 lg:grid-cols-[1fr_1.5fr]">
         <div>
           <div className="lg:sticky lg:top-24">
             <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Sobre</h2>
@@ -25,7 +25,7 @@ export function About() {
         </div>
         <div>
           <Reveal>
-            <p className="text-2xl leading-snug tracking-[-0.015em] sm:text-[1.75rem]">
+            <p className="text-xl leading-snug tracking-[-0.015em] sm:text-2xl lg:text-[1.75rem]">
               Sou {profile.name}, analista de sistemas e desenvolvedor web em Ji-Paraná, Rondônia.{" "}
               <span className="text-muted">
                 Gosto de participar do projeto inteiro: entender o que a pessoa precisa, organizar as informações e depois escrever o código,
@@ -44,7 +44,7 @@ export function About() {
             </dl>
           </Reveal>
           <Reveal delay={0.1}>
-            <div id="stack" className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div id="stack" className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
               {stack.map((g) => (
                 <div key={g.group}>
                   <p className="text-sm text-dim">{g.group}</p>
@@ -66,12 +66,13 @@ export function About() {
 export function ConsoleSection() {
   return (
     <section id="contato" className="scroll-mt-14 border-t border-line">
-      <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-24 sm:px-8 md:py-32 lg:grid-cols-[1fr_1.5fr]">
+      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-20 sm:px-8 md:py-32 lg:grid-cols-[1fr_1.5fr]">
         <div>
           <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Contato</h2>
           <p className="mt-8 max-w-sm leading-relaxed text-muted">
-            Para orçamentos ou dúvidas sobre algum projeto, fale comigo pelo GitHub. Se preferir, o terminal ao lado também lista meus
-            projetos, commits e formas de contato.
+            Para orçamentos ou dúvidas sobre algum projeto, fale comigo pelo GitHub. Se preferir, o terminal{" "}
+            <span className="lg:hidden">abaixo</span>
+            <span className="hidden lg:inline">ao lado</span> também lista meus projetos, commits e formas de contato.
           </p>
           <div className="mt-8 flex flex-col gap-3">
             {profile.links.email && (

@@ -70,8 +70,8 @@ export default function Activity() {
 
   return (
     <section id="atividade" className="scroll-mt-14 border-t border-line">
-      <div className="mx-auto max-w-[1400px] px-4 py-24 sm:px-8 md:py-32">
-        <div className="mb-14 grid gap-6 md:grid-cols-2 md:items-end">
+      <div className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 md:py-32">
+        <div className="mb-10 grid gap-4 md:mb-14 md:grid-cols-2 md:items-end md:gap-6">
           <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Atividade</h2>
           <p className="max-w-md text-muted md:justify-self-end">
             O que publiquei no GitHub nas últimas semanas, lido direto da API pública quando você abre a página.
