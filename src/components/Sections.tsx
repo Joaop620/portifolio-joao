@@ -1,9 +1,9 @@
 "use client";
 
 import { profile, stack, projects } from "@/data/profile";
-import { BASE } from "@/lib";
 import Reveal from "./Reveal";
 import Console from "./Console";
+import Portrait from "./Portrait";
 
 export function About() {
   const years = projects.map((p) => Number(p.year));
@@ -20,18 +20,7 @@ export function About() {
         <div>
           <div className="lg:sticky lg:top-24">
             <h2 className="text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">Sobre</h2>
-            <Reveal delay={0.05}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${BASE}/joao.webp`}
-                alt="Retrato de João Crestani"
-                width={760}
-                height={950}
-                loading="lazy"
-                decoding="async"
-                className="mt-10 aspect-[4/5] w-full max-w-[300px] border border-line object-cover sm:max-w-[360px]"
-              />
-            </Reveal>
+            <Portrait />
           </div>
         </div>
         <div>
