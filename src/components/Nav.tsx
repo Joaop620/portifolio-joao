@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { profile, projects } from "@/data/profile";
-import LocalTime from "./LocalTime";
 
 const sections = [
   { id: "projetos", label: "Projetos" },
@@ -88,9 +87,9 @@ export default function Nav() {
           <a href="#" className="text-sm font-medium tracking-tight">
             {profile.short}
           </a>
-          <ul className="hidden items-center gap-7 md:flex">
+          <ul className="flex items-center gap-5 sm:gap-7">
             {sections.map((s) => (
-              <li key={s.id}>
+              <li key={s.id} className={s.id === "projetos" || s.id === "contato" ? "" : "hidden sm:block"}>
                 <a
                   href={`#${s.id}`}
                   aria-current={current === s.id ? "location" : undefined}
@@ -101,18 +100,6 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-muted sm:inline">
-              Ji-Paraná, <LocalTime />
-            </span>
-            <button
-              onClick={() => setOpen(true)}
-              className="flex h-8 items-center gap-2 border border-line px-2.5 font-mono text-xs text-muted transition-colors hover:border-muted hover:text-fg"
-              aria-label="Abrir busca"
-            >
-              <kbd>⌘K</kbd>
-            </button>
-          </div>
         </nav>
       </header>
 
