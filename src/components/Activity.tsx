@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { profile, projects } from "@/data/profile";
-import { ago, fetchActivity, type Commit } from "@/github";
+import { ago, fetchActivity, localDay, type Commit } from "@/github";
 import Reveal from "./Reveal";
 
-const WEEKS = 18;
+const WEEKS = 12;
+const SHOWN = 6;
 type State = { status: "loading" } | { status: "error"; msg: string } | { status: "ok"; commits: Commit[]; perDay: Map<string, number> };
 
 function dayKey(d: Date) {
@@ -17,15 +18,15 @@ export default function Activity() {
   const [hover, setHover] = useState<{ day: string; n: number } | null>(null);
 
   useEffect(() => {
-    fetchActivity()
-      .then((r) => set(r.total ? { status: "ok", commits: r.commits, perDay: r.perDay } : { status: "error", msg: "sem eventos públicos recentes" }))
+    fetchActivity(WEEKS)
+      .then((r) => set(r.total ? { status: "ok", commits: r.commits, perDay: r.perDay } : { status: "error", msg: "sem commits recentes" }))
       .catch((e) => set({ status: "error", msg: (e as Error).message }));
   }, []);
 
   // Grade: colunas = semanas (domingo a sábado), última coluna = semana atual
   const grid = useMemo(() => {
-    const today = new Date();
-    const end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    // "Hoje" no fuso de Ji-Paraná
+    const end = new Date(`${localDay(new Date())}T00:00:00Z`);
     const start = new Date(end);
     start.setUTCDate(end.getUTCDate() - end.getUTCDay() - (WEEKS - 1) * 7);
     const cols: { day: string; future: boolean }[][] = [];
@@ -81,15 +82,16 @@ export default function Activity() {
         <Reveal>
           <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr]">
             <div>
-              <div className="flex items-baseline justify-between text-sm">
+              <div className="w-fit">
+              <div className="flex items-baseline justify-between gap-6 text-sm">
                 <span className="text-muted">Últimas {WEEKS} semanas</span>
                 <span className="text-dim">
-                  {hover ? `${fmtDay(hover.day)}: ${hover.n} ${hover.n === 1 ? "evento" : "eventos"}` : ""}
+                  {hover ? `${fmtDay(hover.day)}: ${hover.n} ${hover.n === 1 ? "commit" : "commits"}` : ""}
                 </span>
               </div>
-              <div className="mt-4 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, minmax(0, 1fr))` }} onMouseLeave={() => setHover(null)}>
+              <div className="mt-4 grid w-fit gap-1 [--cell:1.4rem] sm:[--cell:1.75rem]" style={{ gridTemplateColumns: `repeat(${WEEKS}, var(--cell))` }} onMouseLeave={() => setHover(null)}>
                 {grid.map((col, i) => (
-                  <div key={i} className="grid gap-[3px]">
+                  <div key={i} className="grid gap-1">
                     {col.map((c) => {
                       const n = perDay.get(c.day) ?? 0;
                       return (
@@ -104,12 +106,13 @@ export default function Activity() {
                   </div>
                 ))}
               </div>
+              </div>
               <dl className="mt-8 grid grid-cols-2 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
                 {[
-                  ["Eventos", s.status === "ok" ? total : "–"],
+                  ["Commits", s.status === "ok" ? total : "–"],
                   ["Dias ativos", s.status === "ok" ? active : "–"],
                   ["Maior sequência", s.status === "ok" ? `${best} ${best === 1 ? "dia" : "dias"}` : "–"],
-                  ["Mais ativo", topRepo === "--" ? "–" : (projects.find((p) => p.repo.toLowerCase().endsWith(`/${topRepo.toLowerCase()}`))?.title ?? topRepo)],
+                  ["Mais ativo", topRepo === "--" ? "–" : topRepo === "portifolio-joao" ? "Este portfólio" : (projects.find((p) => p.repo.toLowerCase().endsWith(`/${topRepo.toLowerCase()}`))?.title ?? topRepo)],
                 ].map(([k, v]) => (
                   <div key={k as string} className="min-w-0 pr-4">
                     <dt className="text-xs text-dim">{k}</dt>
@@ -141,7 +144,7 @@ export default function Activity() {
               )}
               {s.status === "ok" && (
                 <ul>
-                  {s.commits.slice(0, 8).map((c) => (
+                  {s.commits.slice(0, SHOWN).map((c) => (
                     <li key={c.sha} className="border-b border-line">
                       <a
                         href={`https://github.com/${profile.handle}/${c.repo}/commit/${c.sha}`}
