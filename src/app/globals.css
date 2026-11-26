@@ -4,13 +4,17 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --color-bg: #0a0a0a;
-  --color-surface: #111111;
-  --color-line: #222222;
-  --color-fg: #ededed;
-  --color-muted: #8b8b8b;
-  --color-dim: #5a5a5a;
+  --color-bg: #0a0b10;
+  --color-surface: #10121a;
+  --color-line: #1d2130;
+  --color-fg: #eceef4;
+  --color-muted: #8b91a3;
+  --color-dim: #555c70;
   --color-signal: #ff5a1f;
+  --color-sky: #4d8dff;
+  --color-mint: #2fe0b5;
+  --color-sun: #ffc23d;
+  --color-lime: #b6f04a;
 }
 
 :root {
@@ -42,6 +46,21 @@ body {
     outline: 1px solid var(--color-signal);
     outline-offset: 3px;
   }
+}
+
+/* Faixa de barras de cor, como um sinal de calibração */
+.color-bars {
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--color-fg) 0 14.28%,
+    var(--color-sun) 14.28% 28.57%,
+    var(--color-mint) 28.57% 42.85%,
+    var(--color-lime) 42.85% 57.14%,
+    #ff4fa0 57.14% 71.42%,
+    var(--color-signal) 71.42% 85.71%,
+    var(--color-sky) 85.71% 100%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

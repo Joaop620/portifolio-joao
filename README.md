@@ -15,6 +15,7 @@ Portfólio de João Paulo Crestani Ferreira, analista de sistemas e desenvolvedo
 
 ## O que o site faz
 
+- **Vitrine com capturas reais** dos sites publicados (em `public/projects/`), numa janela de navegador com a cor de cada marca. Ao passar o mouse, a captura rola a página inteira.
 - **Globo em WebGL** com 12.113 pontos gerados a partir do Natural Earth (`scripts/land-points.mjs`). A linha dia/noite é calculada pela posição real do Sol no momento da visita. Ji-Paraná marcada, com arco até Viana do Castelo.
 - **Telemetria real**: hora em Ji-Paraná, elevação do Sol, ponto subsolar, distância entre as cidades, commit e data do build, GPU do visitante, FPS.
 - **Mapa de sistemas**: grafo arrastável ligando cada projeto às tecnologias, sincronizado com a lista.

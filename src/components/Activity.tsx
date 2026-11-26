@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { profile } from "@/data/profile";
+import { profile, projects } from "@/data/profile";
 import { ago, fetchActivity, type Commit } from "@/github";
 import Reveal from "./Reveal";
 import { Scramble } from "./ui";
 
 const WEEKS = 18;
 type State = { status: "loading" } | { status: "error"; msg: string } | { status: "ok"; commits: Commit[]; perDay: Map<string, number> };
+
+const repoColor = (repo: string) =>
+  projects.find((p) => p.repo.toLowerCase().endsWith(`/${repo.toLowerCase()}`))?.color ?? "#8b91a3";
 
 function dayKey(d: Date) {
   return d.toISOString().slice(0, 10);
@@ -61,9 +64,9 @@ export default function Activity() {
 
   const cell = (n: number, future: boolean) => {
     if (future) return "transparent";
-    if (!n) return "#161616";
+    if (!n) return "#141824";
     const k = n / max;
-    return k > 0.66 ? "#ff5a1f" : k > 0.33 ? "rgba(255,90,31,0.6)" : "rgba(255,90,31,0.3)";
+    return k > 0.66 ? "#b6f04a" : k > 0.33 ? "#2fe0b5" : "rgba(47,224,181,0.38)";
   };
 
   return (
@@ -71,15 +74,15 @@ export default function Activity() {
       <div className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 md:py-28">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] text-muted">
-              <span className="text-dim">02</span> Atividade
+            <p className="flex items-center gap-2 font-mono text-[11px] text-muted">
+              <span className="bg-lime px-1.5 py-0.5 text-bg">02</span> Atividade
             </p>
             <h2 className="mt-4 text-[clamp(2.2rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.045em]">
               <Scramble text="Commits ao vivo" />
             </h2>
           </div>
           <p className="font-mono text-[11px] text-muted">
-            <span className={s.status === "ok" ? "text-signal" : s.status === "error" ? "text-dim" : "animate-pulse text-muted"}>●</span>{" "}
+            <span className={s.status === "ok" ? "text-lime" : s.status === "error" ? "text-dim" : "animate-pulse text-muted"}>●</span>{" "}
             {s.status === "loading" && `GET api.github.com/users/${profile.handle}/events`}
             {s.status === "ok" && "fonte: API pública do GitHub · atualizado agora"}
             {s.status === "error" && `API indisponível (${s.msg})`}
@@ -113,7 +116,14 @@ export default function Activity() {
                   ))}
                 </div>
               </div>
-              <dl className="mt-6 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
+              <div className="mt-3 flex items-center justify-end gap-1.5 font-mono text-[9px] text-dim uppercase">
+                menos
+                {["#141824", "rgba(47,224,181,0.38)", "#2fe0b5", "#b6f04a"].map((c) => (
+                  <span key={c} className="size-2.5" style={{ background: c }} />
+                ))}
+                mais
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
                 {[
                   ["Eventos", s.status === "ok" ? total : "--"],
                   ["Dias ativos", s.status === "ok" ? active : "--"],
@@ -159,8 +169,11 @@ export default function Activity() {
                         rel="noreferrer"
                         className="group grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-white/[0.02] sm:grid-cols-[4.5rem_9rem_1fr_6rem]"
                       >
-                        <span className="text-signal">{c.sha.slice(0, 7)}</span>
-                        <span className="truncate text-muted sm:order-none">{c.repo}</span>
+                        <span style={{ color: repoColor(c.repo) }}>{c.sha.slice(0, 7)}</span>
+                        <span className="flex items-center gap-2 truncate text-muted">
+                          <span className="size-1.5 shrink-0" style={{ background: repoColor(c.repo) }} />
+                          {c.repo}
+                        </span>
                         <span className="col-span-2 truncate text-fg sm:col-span-1">{c.message}</span>
                         <span className="col-span-2 text-dim sm:col-span-1 sm:text-right">{ago(c.date)}</span>
                       </a>

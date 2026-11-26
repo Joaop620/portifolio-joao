@@ -37,10 +37,14 @@ const pointsFrag = /* glsl */ `
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     if (dot(c, c) > 0.25) discard;
-    float day = smoothstep(-0.06, 0.14, vLight);
-    vec3 col = mix(vec3(0.22), vec3(0.94), day);
-    float band = exp(-pow(vLight / 0.045, 2.0));
-    col = mix(col, uSignal, band * 0.85);
+    float day = smoothstep(-0.06, 0.16, vLight);
+    vec3 night = vec3(0.20, 0.36, 0.78);
+    vec3 noon = vec3(0.98, 0.92, 0.82);
+    vec3 col = mix(night * 0.75, noon, day);
+    // faixa do terminador: âmbar no lado do dia, laranja no lado da noite
+    float band = exp(-pow(vLight / 0.05, 2.0));
+    vec3 dusk = mix(uSignal, vec3(1.0, 0.76, 0.24), smoothstep(-0.05, 0.05, vLight));
+    col = mix(col, dusk, band * 0.95);
     float a = smoothstep(-0.05, 0.35, vFacing);
     gl_FragColor = vec4(col, a);
   }
@@ -51,7 +55,7 @@ const sphereFrag = /* glsl */ `
   varying vec3 vV;
   void main() {
     float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0);
-    vec3 col = vec3(0.035) + vec3(0.16) * pow(f, 3.0);
+    vec3 col = vec3(0.03, 0.04, 0.075) + vec3(0.12, 0.3, 0.75) * pow(f, 2.6) * 0.55;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -84,7 +88,8 @@ const arcFrag = /* glsl */ `
     float trail = d >= 0.0 ? exp(-d * 9.0) : 0.0;
     float dash = step(0.5, fract(vT * 60.0));
     float a = 0.22 * dash + trail;
-    gl_FragColor = vec4(mix(vec3(0.9), uSignal, 0.4 + 0.6 * trail), a);
+    vec3 base = mix(uSignal, vec3(1.0, 0.76, 0.24), vT);
+    gl_FragColor = vec4(mix(base * 0.85, vec3(1.0, 0.92, 0.75), trail * 0.5), a);
   }
 `;
 
@@ -146,7 +151,7 @@ export default function Globe() {
     }
     const gratGeo = new THREE.BufferGeometry();
     gratGeo.setAttribute("position", new THREE.Float32BufferAttribute(grat, 3));
-    globe.add(new THREE.LineSegments(gratGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.045 })));
+    globe.add(new THREE.LineSegments(gratGeo, new THREE.LineBasicMaterial({ color: 0x6f9bff, transparent: true, opacity: 0.07 })));
 
     // Pontos dos continentes
     const pointsMat = new THREE.ShaderMaterial({
@@ -183,7 +188,7 @@ export default function Globe() {
       anchors.push(v);
       const dot = new THREE.Mesh(
         new THREE.CircleGeometry(p.home ? 0.014 : 0.01, 24),
-        new THREE.MeshBasicMaterial({ color: p.home ? signal : 0xffffff }),
+        new THREE.MeshBasicMaterial({ color: p.home ? signal : 0xffc23d }),
       );
       dot.position.copy(v);
       dot.lookAt(v.clone().multiplyScalar(2));
@@ -234,7 +239,7 @@ export default function Globe() {
     let issReady = false;
     const issMesh = new THREE.Points(
       new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0], 3)),
-      new THREE.PointsMaterial({ color: 0xffffff, size: 5 * dpr, sizeAttenuation: false }),
+      new THREE.PointsMaterial({ color: 0x2fe0b5, size: 6 * dpr, sizeAttenuation: false }),
     );
     issMesh.visible = false;
     globe.add(issMesh);
@@ -245,7 +250,7 @@ export default function Globe() {
         void main() {
           float a = vT < 0.5 ? vT * 2.0 : (1.0 - vT) * 2.0;
           float dash = step(0.4, fract(vT * 90.0));
-          gl_FragColor = vec4(vec3(0.95), (0.08 + 0.35 * a) * dash);
+          gl_FragColor = vec4(0.18, 0.88, 0.71, (0.1 + 0.5 * a) * dash);
         }
       `,
       transparent: true,
@@ -428,12 +433,13 @@ export default function Globe() {
   }, []);
 
   const tags = [
-    { code: "JPR", label: "Base" },
+    { code: "JPR", label: "Base", color: "border-signal text-signal" },
     ...profile.connections.map((c) => ({
       code: "VCT",
       label: `${c.project} · ${Math.round(distanceKm([profile.geo.lat, profile.geo.lon], [c.lat, c.lon])).toLocaleString("pt-BR")} km`,
+      color: "border-sun text-sun",
     })),
-    { code: "ISS", label: "ao vivo · 420 km" },
+    { code: "ISS", label: "ao vivo · 420 km", color: "border-mint text-mint" },
   ];
 
   return (
@@ -446,8 +452,8 @@ export default function Globe() {
           }}
           className="pointer-events-none absolute top-0 left-0 z-10 opacity-0 transition-opacity duration-300"
         >
-          <div className="translate-x-3 -translate-y-1/2 border-l border-signal/70 pl-2 font-mono text-[10px] leading-tight whitespace-nowrap">
-            <span className="text-fg">{t.code}</span>
+          <div className={`translate-x-3 -translate-y-1/2 border-l pl-2 font-mono text-[10px] leading-tight whitespace-nowrap ${t.color.split(" ")[0]}`}>
+            <span className={t.color.split(" ")[1]}>{t.code}</span>
             <span className="block text-muted">{t.label}</span>
           </div>
         </div>

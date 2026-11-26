@@ -6,10 +6,10 @@ import { profile, projects } from "@/data/profile";
 import LocalTime from "./LocalTime";
 
 const sections = [
-  { id: "projetos", label: "Sistemas" },
-  { id: "atividade", label: "Atividade" },
-  { id: "sobre", label: "Sobre" },
-  { id: "console", label: "Console" },
+  { id: "projetos", label: "Projetos", color: "#ff5a1f" },
+  { id: "atividade", label: "Atividade", color: "#b6f04a" },
+  { id: "sobre", label: "Sobre", color: "#4d8dff" },
+  { id: "console", label: "Console", color: "#2fe0b5" },
 ];
 
 type Cmd = { label: string; group: string; run: () => void };
@@ -96,7 +96,7 @@ export default function Nav() {
                   aria-current={current === s.id ? "location" : undefined}
                   className={`text-sm transition-colors hover:text-fg ${current === s.id ? "text-fg" : "text-muted"}`}
                 >
-                  <span className={`mr-1.5 font-mono text-[11px] ${current === s.id ? "text-signal" : "text-dim"}`}>
+                  <span className="mr-1.5 font-mono text-[11px]" style={{ color: current === s.id ? s.color : undefined }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {s.label}

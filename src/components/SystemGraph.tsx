@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { projects } from "@/data/profile";
+import { projects, stack, palette } from "@/data/profile";
 
 type Node = { id: string; kind: "p" | "t"; label: string; x: number; y: number; vx: number; vy: number; pi?: number; fixed?: boolean };
 
@@ -119,7 +119,13 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
     let raf = 0, visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(canvas);
-    const signal = "#ff5a1f";
+    // Cor de cada nó: projetos com a cor da própria marca, tecnologias pela categoria
+    const groupColor = [palette.sky, palette.mint, palette.sun, palette.lime];
+    const techColor = (label: string) => {
+      const g = stack.findIndex((x) => x.items.some((i) => i.toLowerCase() === label.toLowerCase()));
+      return g >= 0 ? groupColor[g] : "#8b91a3";
+    };
+    const colorOf = (n: Node) => (n.kind === "p" ? projects[n.pi!].color : techColor(n.label));
 
     const step = () => {
       // Repulsão
@@ -150,7 +156,7 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
         n.vy += (h / 2 - n.y) * 0.0018;
         if (n.fixed) { n.vx = n.vy = 0; continue; }
         n.vx *= 0.86; n.vy *= 0.86;
-        n.x = Math.max(30, Math.min(w - 30, n.x + n.vx));
+        n.x = Math.max(30, Math.min(w - 120, n.x + n.vx));
         n.y = Math.max(20, Math.min(h - 20, n.y + n.vy));
       }
     };
@@ -162,34 +168,50 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
 
       for (const [a, b] of edges) {
         const on = focus && lit.has(a) && lit.has(b) && (a === focus || b === focus);
-        ctx.strokeStyle = on ? signal : "rgba(237,237,237,0.09)";
-        ctx.lineWidth = on ? 1.2 : 1;
+        ctx.globalAlpha = on ? 0.95 : focus ? 0.05 : 0.16;
+        ctx.strokeStyle = colorOf(a);
+        ctx.lineWidth = on ? 1.4 : 1;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
       ctx.textBaseline = "middle";
       for (const n of nodes) {
         const on = !focus || lit.has(n);
         const alpha = on ? 1 : 0.22;
+        const c = colorOf(n);
+        ctx.globalAlpha = alpha;
         if (n.kind === "p") {
-          const s = n === focus ? 9 : 7;
-          ctx.fillStyle = n === focus ? signal : `rgba(237,237,237,${alpha})`;
+          const s = n === focus ? 10 : 7;
+          if (n === focus) {
+            ctx.globalAlpha = 0.25;
+            ctx.fillStyle = c;
+            ctx.fillRect(n.x - 9, n.y - 9, 18, 18);
+            ctx.globalAlpha = 1;
+          }
+          ctx.fillStyle = c;
           ctx.fillRect(n.x - s / 2, n.y - s / 2, s, s);
           ctx.font = `500 12px ${sans}`;
-          ctx.fillStyle = `rgba(237,237,237,${alpha})`;
-          ctx.fillText(n.label, n.x + 10, n.y);
+          ctx.fillStyle = "#eceef4";
+          ctx.fillText(n.label, n.x + 11, n.y);
         } else {
-          ctx.strokeStyle = focus && lit.has(n) ? signal : `rgba(139,139,139,${alpha})`;
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.arc(n.x, n.y, 4, 0, Math.PI * 2);
           ctx.stroke();
+          if (focus && lit.has(n)) {
+            ctx.fillStyle = c;
+            ctx.fill();
+          }
           ctx.font = `10px ${mono}, monospace`;
-          ctx.fillStyle = `rgba(139,139,139,${alpha})`;
+          ctx.fillStyle = c;
           ctx.fillText(n.label.toUpperCase(), n.x + 9, n.y);
         }
+        ctx.globalAlpha = 1;
       }
     };
 

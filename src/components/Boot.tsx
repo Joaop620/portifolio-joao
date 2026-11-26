@@ -58,11 +58,11 @@ export default function Boot() {
             {lines.map((l, i) => (
               <div key={i} className="flex justify-between border-b border-line py-1.5">
                 <span>{l}</span>
-                <span className="text-fg">ok</span>
+                <span className="text-mint">ok</span>
               </div>
             ))}
-            <div className="mt-4 h-px w-full bg-line">
-              <motion.div className="h-px bg-signal" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 1.0, ease: "linear" }} />
+            <div className="mt-4 h-[3px] w-full bg-line">
+              <motion.div className="color-bars" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 1.0, ease: "linear" }} />
             </div>
           </div>
         </motion.div>

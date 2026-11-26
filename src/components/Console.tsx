@@ -179,23 +179,32 @@ export default function Console() {
     <div className="relative border border-line bg-bg" onClick={() => input.current?.focus({ preventScroll: true })}>
       <Corners className="-m-px" />
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[10px] text-dim">
-        <span>TTY · joao.sh</span>
-        <span>{busy ? "executando…" : "pronto"}</span>
+        <span className="flex items-center gap-3">
+          <span className="flex gap-1.5">
+            <span className="size-2 rounded-full bg-signal" />
+            <span className="size-2 rounded-full bg-sun" />
+            <span className="size-2 rounded-full bg-mint" />
+          </span>
+          TTY · joao.sh
+        </span>
+        <span className={busy ? "text-sun" : "text-mint"}>{busy ? "executando…" : "● pronto"}</span>
       </div>
       <div ref={screen} data-lenis-prevent className="h-[360px] overflow-y-auto px-4 py-3 font-mono text-[12.5px] leading-6 sm:h-[420px]">
         {lines.map((l, i) => (
           <div key={i} className="whitespace-pre-wrap break-words">
             {l.kind === "in" && (
               <>
-                <span className="text-signal">joao@jpr</span>
-                <span className="text-dim">:~$ </span>
+                <span className="text-signal">joao</span>
+                <span className="text-mint">@jpr</span>
+                <span className="text-sky">:~</span>
+                <span className="text-dim">$ </span>
                 <span className="text-fg">{l.text}</span>
               </>
             )}
             {l.kind === "out" && <span className="text-muted">{l.text}</span>}
             {l.kind === "err" && <span className="text-signal">{l.text}</span>}
             {l.kind === "link" && (
-              <a href={l.href} target="_blank" rel="noreferrer" className="text-fg underline decoration-line underline-offset-4 hover:decoration-signal">
+              <a href={l.href} target="_blank" rel="noreferrer" className="text-sky underline decoration-sky/30 underline-offset-4 hover:decoration-sky">
                 {l.text}
               </a>
             )}
@@ -212,8 +221,10 @@ export default function Console() {
           }}
         >
           <label htmlFor="tty" className="shrink-0">
-            <span className="text-signal">joao@jpr</span>
-            <span className="text-dim">:~$&nbsp;</span>
+            <span className="text-signal">joao</span>
+            <span className="text-mint">@jpr</span>
+            <span className="text-sky">:~</span>
+            <span className="text-dim">$&nbsp;</span>
           </label>
           <input
             id="tty"
@@ -241,7 +252,7 @@ export default function Console() {
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full bg-transparent text-fg caret-signal outline-none focus-visible:outline-none"
+            className="w-full bg-transparent text-fg caret-mint outline-none focus-visible:outline-none"
             aria-label="Comando"
           />
         </form>
@@ -254,7 +265,7 @@ export default function Console() {
               e.stopPropagation();
               if (!busy) run(c);
             }}
-            className="flex-1 bg-bg px-3 py-2.5 font-mono text-[11px] text-muted transition-colors hover:text-signal"
+            className="flex-1 bg-bg px-3 py-2.5 font-mono text-[11px] text-muted transition-colors hover:bg-mint/[0.06] hover:text-mint"
           >
             {c}
           </button>
