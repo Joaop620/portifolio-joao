@@ -22,7 +22,7 @@ export default function Portrait() {
   const sy = useSpring(ly, { stiffness: 60, damping: 20 });
   const glow = useTransform(
     [sx, sy],
-    ([x, y]) => `radial-gradient(42% 38% at ${x}% ${y}%, rgba(236,236,234,0.1), rgba(236,236,234,0.03) 55%, transparent 75%)`,
+    ([x, y]) => `radial-gradient(42% 38% at ${x}% ${y}%, rgba(235,232,227,0.11), rgba(235,232,227,0.03) 55%, transparent 75%)`,
   );
 
   const onMove = (e: React.PointerEvent) => {
@@ -44,7 +44,7 @@ export default function Portrait() {
         className="absolute -inset-[8%] opacity-50 [mask-image:radial-gradient(closest-side_at_50%_40%,#000,transparent)]"
         style={{
           y: dotsY,
-          backgroundImage: "radial-gradient(rgba(236,236,234,0.2) 1px, transparent 1.2px)",
+          backgroundImage: "radial-gradient(rgba(235,232,227,0.22) 1px, transparent 1.2px)",
           backgroundSize: "14px 14px",
         }}
       />

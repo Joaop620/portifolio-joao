@@ -19,6 +19,7 @@ export default function Hero() {
             <span key={w} className="block overflow-hidden pb-[0.05em]">
               <motion.span className="block" initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.9, ease, delay: 0.1 + i * 0.08 }}>
                 {w}
+                {i === 1 && <span className="text-signal">.</span>}
               </motion.span>
             </span>
           ))}
@@ -51,7 +52,7 @@ export default function Hero() {
         transition={{ duration: 0.8, delay: 1 }}
         className="pointer-events-none absolute right-4 bottom-6 hidden max-w-[17rem] text-right text-xs leading-relaxed text-dim sm:right-8 md:block"
       >
-        A luz do globo é calculada para este momento. Em amarelo, Ji-Paraná e a ligação com Viana do Castelo. Arraste para girar.
+        A luz do globo é calculada para este momento. Em laranja, Ji-Paraná e a ligação com Viana do Castelo. Arraste para girar.
       </motion.p>
     </section>
   );

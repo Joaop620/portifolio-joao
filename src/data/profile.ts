@@ -170,30 +170,6 @@ export const testimonials = [
   },
 ];
 
-// Serviços: cada item aponta para projetos que mostram esse tipo de trabalho
-export const services = [
-  {
-    title: "Sites institucionais",
-    text: "Para coletivos, instituições, empresas e profissionais: história, fotos, vídeos e contato, com o conteúdo organizado e o site preparado para aparecer no Google.",
-    examples: ["respirartes", "chacara-divina-luz"],
-  },
-  {
-    title: "Reservas e pagamentos online",
-    text: "Calendário de disponibilidade, preços, pagamento por cartão e um painel para você gerir tudo sem depender de plataforma.",
-    examples: ["cantinho-da-agonia"],
-  },
-  {
-    title: "Sites para agências e profissionais",
-    text: "Apresentação de serviços, planos e preços, portfólio e formulário que leva a conversa direto para o WhatsApp.",
-    examples: ["jua-agency", "lua-design"],
-  },
-  {
-    title: "Domínio e publicação",
-    text: "Registro do domínio, publicação com HTTPS e o conteúdo organizado para ser fácil de atualizar depois.",
-    examples: ["respirartes", "jua-agency"],
-  },
-];
-
 export const stack: { group: string; items: string[] }[] = [
   { group: "Linguagens", items: ["TypeScript", "JavaScript", "HTML", "CSS", "SQL", "Shell"] },
   { group: "Frameworks", items: ["Next.js", "React", "Angular", "Vite", "Tailwind CSS"] },

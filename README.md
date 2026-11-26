@@ -20,10 +20,10 @@ Portfólio de João Paulo Crestani Ferreira, analista de sistemas e desenvolvedo
 - **Depoimentos** em `testimonials`, no mesmo arquivo.
 - **Contato por WhatsApp**: o número fica em base64 em `profile.links.whatsapp` e o link é montado só no navegador, então o número não aparece na página nem no HTML.
 - **Globo em WebGL** com 12.113 pontos gerados a partir do Natural Earth (`scripts/land-points.mjs`), iluminado pela posição real do Sol. Carrega depois do resto da página.
-- **Atividade**: resumo e últimos commits das últimas 12 semanas, lidos direto dos repositórios pela API pública do GitHub.
+- **Atividade**: commits das últimas 12 semanas lidos direto dos repositórios pela API pública do GitHub, com os dias no fuso de Ji-Paraná.
 - **Tecnologias por projeto**: grafo arrastável (só em telas maiores).
-- **Contato** com botão de WhatsApp e a lista de serviços (`services` em `src/data/profile.ts`), cada um ligado a projetos de exemplo.
-- **Vercel Web Analytics** (`@vercel/analytics`), ativo no painel da Vercel.
+- **Terminal** com comandos (`help`, `projetos`, `abrir <n>`, `repos`, `log`, `iss`, `sol`, `sistema`, `contato`, `build`).
+- **Vercel Web Analytics** (`@vercel/analytics`). Precisa ser ativado no painel da Vercel, em Analytics.
 
 ## Conteúdo
 

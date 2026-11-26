@@ -38,8 +38,8 @@ const pointsFrag = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     if (dot(c, c) > 0.25) discard;
     float day = smoothstep(-0.06, 0.16, vLight);
-    vec3 night = vec3(0.26, 0.265, 0.275);
-    vec3 noon = vec3(0.92, 0.92, 0.91);
+    vec3 night = vec3(0.27, 0.26, 0.25);
+    vec3 noon = vec3(0.93, 0.91, 0.88);
     vec3 col = mix(night, noon, day);
     // faixa do terminador (nascer e pôr do sol)
     float band = exp(-pow(vLight / 0.045, 2.0));
@@ -54,7 +54,7 @@ const sphereFrag = /* glsl */ `
   varying vec3 vV;
   void main() {
     float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0);
-    vec3 col = vec3(0.047, 0.05, 0.055) + vec3(0.13) * pow(f, 3.0);
+    vec3 col = vec3(0.045, 0.044, 0.042) + vec3(0.13) * pow(f, 3.0);
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -122,7 +122,7 @@ export default function Globe() {
     const globe = new THREE.Group();
     scene.add(globe);
 
-    const signal = new THREE.Color("#e9b824");
+    const signal = new THREE.Color("#ff5a1f");
     const sunU = { value: new THREE.Vector3(1, 0, 0) };
 
     // Esfera base com borda (fresnel)
@@ -186,7 +186,7 @@ export default function Globe() {
       anchors.push(v);
       const dot = new THREE.Mesh(
         new THREE.CircleGeometry(p.home ? 0.014 : 0.01, 24),
-        new THREE.MeshBasicMaterial({ color: p.home ? signal : 0xececea }),
+        new THREE.MeshBasicMaterial({ color: p.home ? signal : 0xebe8e3 }),
       );
       dot.position.copy(v);
       dot.lookAt(v.clone().multiplyScalar(2));
@@ -237,7 +237,7 @@ export default function Globe() {
     let issReady = false;
     const issMesh = new THREE.Points(
       new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0], 3)),
-      new THREE.PointsMaterial({ color: 0xececea, size: 4.5 * dpr, sizeAttenuation: false }),
+      new THREE.PointsMaterial({ color: 0xebe8e3, size: 4.5 * dpr, sizeAttenuation: false }),
     );
     issMesh.visible = false;
     globe.add(issMesh);
