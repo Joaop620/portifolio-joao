@@ -6,10 +6,9 @@ import { profile, projects } from "@/data/profile";
 import LocalTime from "./LocalTime";
 
 const sections = [
-  { id: "projetos", label: "Projetos" },
+  { id: "projetos", label: "Sistemas" },
   { id: "sobre", label: "Sobre" },
-  { id: "stack", label: "Stack" },
-  { id: "contato", label: "Contato" },
+  { id: "console", label: "Console" },
 ];
 
 type Cmd = { label: string; group: string; run: () => void };
@@ -57,7 +56,7 @@ export default function Nav() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
-        <nav className="mx-auto flex h-14 max-w-[1280px] items-center justify-between px-4 sm:px-8">
+        <nav className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 sm:px-8">
           <a href="#" className="text-sm font-medium tracking-tight">
             {profile.short}
           </a>

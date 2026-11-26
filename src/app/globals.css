@@ -37,9 +37,11 @@ body {
   color: var(--color-bg);
 }
 
-:focus-visible {
-  outline: 1px solid var(--color-signal);
-  outline-offset: 3px;
+@layer base {
+  :focus-visible {
+    outline: 1px solid var(--color-signal);
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

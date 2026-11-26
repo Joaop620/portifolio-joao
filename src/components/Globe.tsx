@@ -1,0 +1,365 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { profile } from "@/data/profile";
+import { BASE, subsolar } from "@/lib";
+import { telemetry } from "@/telemetry";
+
+const R = 1;
+
+function toVec(lat: number, lon: number, r = R) {
+  const phi = ((90 - lat) * Math.PI) / 180;
+  const theta = ((lon + 180) * Math.PI) / 180;
+  return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+}
+
+const pointsVert = /* glsl */ `
+  uniform float uSize;
+  uniform vec3 uSun;
+  varying float vLight;
+  varying float vFacing;
+  void main() {
+    vec3 n = normalize(position);
+    vLight = dot(n, uSun);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec3 nv = normalize(normalMatrix * n);
+    vFacing = dot(nv, normalize(-mv.xyz));
+    gl_PointSize = uSize * (0.55 + 0.45 * max(vFacing, 0.0));
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const pointsFrag = /* glsl */ `
+  uniform vec3 uSignal;
+  varying float vLight;
+  varying float vFacing;
+  void main() {
+    vec2 c = gl_PointCoord - 0.5;
+    if (dot(c, c) > 0.25) discard;
+    float day = smoothstep(-0.06, 0.14, vLight);
+    vec3 col = mix(vec3(0.22), vec3(0.94), day);
+    float band = exp(-pow(vLight / 0.045, 2.0));
+    col = mix(col, uSignal, band * 0.85);
+    float a = smoothstep(-0.05, 0.35, vFacing);
+    gl_FragColor = vec4(col, a);
+  }
+`;
+
+const sphereFrag = /* glsl */ `
+  varying vec3 vN;
+  varying vec3 vV;
+  void main() {
+    float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0);
+    vec3 col = vec3(0.035) + vec3(0.16) * pow(f, 3.0);
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+const sphereVert = /* glsl */ `
+  varying vec3 vN;
+  varying vec3 vV;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vN = normalMatrix * normal;
+    vV = -mv.xyz;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const arcVert = /* glsl */ `
+  attribute float t;
+  varying float vT;
+  void main() {
+    vT = t;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const arcFrag = /* glsl */ `
+  uniform float uTime;
+  uniform vec3 uSignal;
+  varying float vT;
+  void main() {
+    float head = fract(uTime * 0.25);
+    float d = head - vT;
+    float trail = d >= 0.0 ? exp(-d * 9.0) : 0.0;
+    float dash = step(0.5, fract(vT * 60.0));
+    float a = 0.22 * dash + trail;
+    gl_FragColor = vec4(mix(vec3(0.9), uSignal, 0.4 + 0.6 * trail), a);
+  }
+`;
+
+export default function Globe() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const labels = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const el = wrap.current!;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      return;
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setClearColor(0x000000, 0);
+    el.appendChild(renderer.domElement);
+    renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y";
+
+    // GPU do visitante para a telemetria
+    const gl = renderer.getContext();
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+    telemetry.set({ gpu: gpu.replace(/^ANGLE \((.*)\)$/, "$1").replace(/, or similar/i, "").slice(0, 64) });
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, 0, 4.2);
+
+    const globe = new THREE.Group();
+    scene.add(globe);
+
+    const signal = new THREE.Color("#ff5a1f");
+    const sunU = { value: new THREE.Vector3(1, 0, 0) };
+
+    // Esfera base com borda (fresnel)
+    const sphere = new THREE.Mesh(
+      new THREE.SphereGeometry(R * 0.995, 96, 96),
+      new THREE.ShaderMaterial({ vertexShader: sphereVert, fragmentShader: sphereFrag }),
+    );
+    globe.add(sphere);
+
+    // Graticule de 15 em 15 graus
+    const grat: number[] = [];
+    const rg = R * 1.001;
+    for (let lat = -75; lat <= 75; lat += 15) {
+      for (let lon = -180; lon < 180; lon += 3) {
+        const a = toVec(lat, lon, rg), b = toVec(lat, lon + 3, rg);
+        grat.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    }
+    for (let lon = -180; lon < 180; lon += 15) {
+      for (let lat = -90; lat < 90; lat += 3) {
+        const a = toVec(lat, lon, rg), b = toVec(lat + 3, lon, rg);
+        grat.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    }
+    const gratGeo = new THREE.BufferGeometry();
+    gratGeo.setAttribute("position", new THREE.Float32BufferAttribute(grat, 3));
+    globe.add(new THREE.LineSegments(gratGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.045 })));
+
+    // Pontos dos continentes
+    const pointsMat = new THREE.ShaderMaterial({
+      vertexShader: pointsVert,
+      fragmentShader: pointsFrag,
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uSize: { value: 2.3 * dpr }, uSun: sunU, uSignal: { value: signal } },
+    });
+    fetch(`${BASE}/land.json`)
+      .then((r) => r.json())
+      .then((arr: number[]) => {
+        const pos = new Float32Array((arr.length / 2) * 3);
+        for (let i = 0; i < arr.length; i += 2) {
+          const v = toVec(arr[i + 1], arr[i], R * 1.002);
+          pos.set([v.x, v.y, v.z], (i / 2) * 3);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        globe.add(new THREE.Points(g, pointsMat));
+        telemetry.set({ points: arr.length / 2 });
+      })
+      .catch(() => {});
+
+    // Marcadores
+    const places = [
+      { lat: profile.geo.lat, lon: profile.geo.lon, home: true },
+      ...profile.connections.map((c) => ({ lat: c.lat, lon: c.lon, home: false })),
+    ];
+    const rings: THREE.Mesh[] = [];
+    const anchors: THREE.Vector3[] = [];
+    for (const p of places) {
+      const v = toVec(p.lat, p.lon, R * 1.004);
+      anchors.push(v);
+      const dot = new THREE.Mesh(
+        new THREE.CircleGeometry(p.home ? 0.014 : 0.01, 24),
+        new THREE.MeshBasicMaterial({ color: p.home ? signal : 0xffffff }),
+      );
+      dot.position.copy(v);
+      dot.lookAt(v.clone().multiplyScalar(2));
+      globe.add(dot);
+      if (p.home) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.02, 0.024, 48),
+          new THREE.MeshBasicMaterial({ color: signal, transparent: true, side: THREE.DoubleSide }),
+        );
+        ring.position.copy(v);
+        ring.lookAt(v.clone().multiplyScalar(2));
+        globe.add(ring);
+        rings.push(ring);
+      }
+    }
+
+    // Arcos (grande círculo elevado)
+    const arcMat = new THREE.ShaderMaterial({
+      vertexShader: arcVert,
+      fragmentShader: arcFrag,
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uSignal: { value: signal } },
+    });
+    for (const c of profile.connections) {
+      const a = toVec(profile.geo.lat, profile.geo.lon).normalize();
+      const b = toVec(c.lat, c.lon).normalize();
+      const steps = 160;
+      const pos: number[] = [], ts: number[] = [];
+      const omega = a.angleTo(b);
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const v = a.clone().multiplyScalar(Math.sin((1 - t) * omega)).add(b.clone().multiplyScalar(Math.sin(t * omega))).divideScalar(Math.sin(omega));
+        v.multiplyScalar(R * (1.004 + Math.sin(Math.PI * t) * 0.22));
+        pos.push(v.x, v.y, v.z);
+        ts.push(t);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("t", new THREE.Float32BufferAttribute(ts, 1));
+      globe.add(new THREE.Line(g, arcMat));
+    }
+
+    // Orientação inicial: Atlântico Sul / América do Sul de frente
+    const rot = { yaw: THREE.MathUtils.degToRad(-90 - -40), pitch: THREE.MathUtils.degToRad(8), vYaw: 0, vPitch: 0 };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Arrastar para girar
+    let dragging = false, lx = 0, ly = 0, idle = 0;
+    const down = (e: PointerEvent) => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      el.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      if (!dragging) return;
+      rot.vYaw = (e.clientX - lx) * 0.005;
+      rot.vPitch = (e.clientY - ly) * 0.005;
+      lx = e.clientX;
+      ly = e.clientY;
+      idle = 0;
+    };
+    const up = () => {
+      dragging = false;
+      el.style.cursor = "";
+    };
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+
+    const resize = () => {
+      const w = el.clientWidth, h = el.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+    resize();
+
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(el);
+
+    const updateSun = () => {
+      const s = subsolar();
+      sunU.value.copy(toVec(s.lat, s.lon).normalize());
+    };
+    updateSun();
+    const sunTimer = setInterval(updateSun, 30000);
+
+    const clock = new THREE.Clock();
+    let frames = 0, acc = 0, raf = 0;
+    const tmp = new THREE.Vector3();
+    const camDir = new THREE.Vector3();
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (!visible) return;
+
+      idle += dt;
+      if (!dragging) {
+        rot.vYaw *= 0.94;
+        rot.vPitch *= 0.94;
+        if (!reduced && idle > 1.5) rot.yaw += dt * 0.05;
+      }
+      rot.yaw += rot.vYaw;
+      rot.pitch = THREE.MathUtils.clamp(rot.pitch + rot.vPitch, -0.9, 0.9);
+      globe.rotation.set(rot.pitch, rot.yaw, 0, "XYZ");
+
+      const t = clock.elapsedTime;
+      arcMat.uniforms.uTime.value = t;
+      for (const r of rings) {
+        const k = (t * 0.6) % 1;
+        r.scale.setScalar(1 + k * 3);
+        (r.material as THREE.MeshBasicMaterial).opacity = 1 - k;
+      }
+
+      renderer.render(scene, camera);
+
+      // Rótulos HTML presos aos marcadores
+      const w = el.clientWidth, h = el.clientHeight;
+      camera.getWorldDirection(camDir);
+      anchors.forEach((a, i) => {
+        const node = labels.current[i];
+        if (!node) return;
+        tmp.copy(a).applyMatrix4(globe.matrixWorld);
+        const facing = tmp.clone().normalize().dot(camera.position.clone().normalize());
+        tmp.project(camera);
+        node.style.transform = `translate(${((tmp.x + 1) / 2) * w}px, ${((1 - tmp.y) / 2) * h}px)`;
+        node.style.opacity = facing > 0.15 ? "1" : "0";
+      });
+
+      frames++;
+      acc += dt;
+      if (acc >= 0.5) {
+        telemetry.set({ fps: Math.round(frames / acc) });
+        frames = 0;
+        acc = 0;
+      }
+    };
+    tick();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearInterval(sunTimer);
+      ro.disconnect();
+      io.disconnect();
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, []);
+
+  const tags = [{ code: "JPR", label: "Base" }, ...profile.connections.map((c) => ({ code: "VCT", label: c.project }))];
+
+  return (
+    <div ref={wrap} className="absolute inset-0 cursor-grab" aria-label="Globo interativo mostrando Ji-Paraná e a linha dia/noite atual">
+      {tags.map((t, i) => (
+        <div
+          key={t.code}
+          ref={(n) => {
+            labels.current[i] = n;
+          }}
+          className="pointer-events-none absolute top-0 left-0 z-10 opacity-0 transition-opacity duration-300"
+        >
+          <div className="translate-x-3 -translate-y-1/2 border-l border-signal/70 pl-2 font-mono text-[10px] leading-tight whitespace-nowrap">
+            <span className="text-fg">{t.code}</span>
+            <span className="block text-muted">{t.label}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

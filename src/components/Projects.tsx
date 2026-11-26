@@ -3,82 +3,84 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { projects } from "@/data/profile";
-import Reveal, { Section } from "./Reveal";
+import SystemGraph from "./SystemGraph";
+import { Corners, Scramble } from "./ui";
 
 export default function Projects() {
-  const [hover, setHover] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const techs = new Set(projects.flatMap((p) => p.stack)).size;
 
   return (
-    <Section id="projetos" index="01" label="Projetos">
-      <Reveal>
-        <h2 className="max-w-2xl text-3xl leading-tight font-medium tracking-[-0.03em] sm:text-4xl">
-          Trabalhos publicados no GitHub, de sites institucionais a aplicações.
-        </h2>
-      </Reveal>
-
-      <div className="mt-14">
-        <div className="hidden grid-cols-12 gap-4 border-b border-line pb-3 font-mono text-[11px] text-dim uppercase md:grid">
-          <span className="col-span-1">Nº</span>
-          <span className="col-span-4">Projeto</span>
-          <span className="col-span-3">Tipo</span>
-          <span className="col-span-3">Stack</span>
-          <span className="col-span-1 text-right">Ano</span>
+    <section id="projetos" className="scroll-mt-14 border-t border-line">
+      <div className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 md:py-28">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="font-mono text-[11px] text-muted">
+              <span className="text-dim">01</span> Sistemas
+            </p>
+            <h2 className="mt-4 text-[clamp(2.2rem,5vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.045em]">
+              <Scramble text="Mapa de projetos" />
+            </h2>
+          </div>
+          <p className="font-mono text-[11px] text-muted tabular-nums">
+            {projects.length} nós · {techs} tecnologias · {projects.reduce((a, p) => a + p.stack.length, 0)} ligações
+          </p>
         </div>
 
-        <ul onMouseLeave={() => setHover(null)}>
-          {projects.map((p, i) => (
-            <li key={p.repo} className="border-b border-line">
-              <a
-                href={p.live ?? p.repo}
-                target="_blank"
-                rel="noreferrer"
-                onMouseEnter={() => setHover(i)}
-                onFocus={() => setHover(i)}
-                className={`group block py-5 transition-opacity duration-200 md:py-6 ${hover !== null && hover !== i ? "md:opacity-40" : ""}`}
-              >
-                <div className="grid grid-cols-12 items-baseline gap-x-4 gap-y-1">
-                  <span className="col-span-2 font-mono text-xs text-dim md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="col-span-8 text-lg font-medium tracking-tight md:col-span-4 md:text-xl">
-                    {p.title}
-                    <span className="ml-2 inline-block text-signal opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100">
-                      ↗
-                    </span>
-                  </span>
-                  <span className="col-span-2 text-right font-mono text-xs text-muted md:hidden">{p.year}</span>
-                  <span className="col-span-10 col-start-3 text-sm text-muted md:col-span-3 md:col-start-auto">{p.type}</span>
-                  <span className="col-span-10 col-start-3 font-mono text-xs text-muted md:col-span-3 md:col-start-auto">
-                    {p.stack.join(" · ")}
-                  </span>
-                  <span className="hidden text-right font-mono text-xs text-muted md:col-span-1 md:block">{p.year}</span>
-                </div>
+        <div className="grid gap-px border border-line bg-line lg:grid-cols-[1.25fr_1fr]">
+          {/* Grafo */}
+          <div className="relative min-h-[440px] bg-bg sm:min-h-[580px]">
+            <Corners className="m-3" />
+            <p className="absolute top-4 left-5 font-mono text-[10px] text-dim">FIG. 01 · PROJETO ↔ TECNOLOGIA · ARRASTE OS NÓS</p>
+            <div className="absolute inset-0 pt-8">
+              <SystemGraph active={active} onActive={setActive} />
+            </div>
+          </div>
 
-                {/* Descrição: sempre visível no mobile, expande no hover no desktop */}
-                <p className="mt-3 grid grid-cols-12 gap-x-4 text-sm leading-relaxed text-muted md:hidden">
-                  <span className="col-span-10 col-start-3">{p.description}</span>
-                </p>
-                <AnimatePresence initial={false}>
-                  {hover === i && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
-                      className="hidden overflow-hidden md:block"
-                    >
-                      <div className="grid grid-cols-12 gap-4 pt-3">
-                        <p className="col-span-6 col-start-2 text-sm leading-relaxed text-muted">{p.description}</p>
-                        <p className="col-span-5 col-start-8 font-mono text-xs text-dim">
-                          {p.repo.replace("https://", "")}
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </a>
-            </li>
-          ))}
-        </ul>
+          {/* Lista */}
+          <ul className="bg-bg" onMouseLeave={() => setActive(null)}>
+            {projects.map((p, i) => {
+              const on = active === i;
+              return (
+                <li key={p.repo} className="border-b border-line last:border-b-0">
+                  <a
+                    href={p.live ?? p.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                    onMouseEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    className="block px-5 py-4"
+                  >
+                    <div className="flex items-baseline gap-4">
+                      <span className={`font-mono text-[11px] tabular-nums ${on ? "text-signal" : "text-dim"}`}>{String(i + 1).padStart(2, "0")}</span>
+                      <span className={`flex-1 font-medium tracking-tight transition-colors ${active !== null && !on ? "text-muted" : "text-fg"}`}>
+                        {p.title}
+                      </span>
+                      <span className="font-mono text-[11px] text-dim">{p.year}</span>
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {on && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+                          className="overflow-hidden pl-9"
+                        >
+                          <p className="pt-2 text-sm leading-relaxed text-muted">{p.description}</p>
+                          <p className="pt-2 font-mono text-[10px] text-dim uppercase">
+                            {p.type} · {p.stack.join(" / ")} · <span className="text-signal">abrir ↗</span>
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }

@@ -9,8 +9,17 @@ Portfólio de João Paulo Crestani Ferreira, analista de sistemas e desenvolvedo
 - Tailwind CSS v4
 - Motion para transições
 - Lenis para rolagem
-- Canvas 2D para o campo de pontos do topo
+- Three.js com shaders GLSL próprios para o globo
+- Canvas 2D para o grafo de projetos (simulação de forças própria)
 - Geist Sans e Geist Mono
+
+## O que o site faz
+
+- **Globo em WebGL** com 12.113 pontos gerados a partir do Natural Earth (`scripts/land-points.mjs`). A linha dia/noite é calculada pela posição real do Sol no momento da visita. Ji-Paraná marcada, com arco até Viana do Castelo.
+- **Telemetria real**: hora em Ji-Paraná, elevação do Sol, ponto subsolar, distância entre as cidades, commit e data do build, GPU do visitante, FPS.
+- **Mapa de sistemas**: grafo arrastável ligando cada projeto às tecnologias, sincronizado com a lista.
+- **Console funcional** (`help`, `projetos`, `abrir <n>`, `repos`, `sol`, `sistema`, `contato`, `build`), com histórico e autocompletar. `repos` consulta a API pública do GitHub ao vivo.
+- Busca rápida com `⌘K`, mira com coordenadas do cursor, sequência de inicialização com dados do navegador.
 
 ## Conteúdo
 

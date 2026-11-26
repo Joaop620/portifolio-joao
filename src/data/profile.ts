@@ -8,6 +8,9 @@ export const profile = {
   education: "Graduado em Análise e Desenvolvimento de Sistemas",
   city: "Ji-Paraná, RO, Brasil",
   coords: "10°52′S 61°56′W",
+  geo: { lat: -10.8777, lon: -61.9322 },
+  // Ligações exibidas no globo: lugares onde há projetos entregues.
+  connections: [{ label: "Viana do Castelo, PT", lat: 41.6932, lon: -8.8329, project: "Cantinho da Agonia" }],
   timezone: "America/Porto_Velho",
   available: true,
   links: {
