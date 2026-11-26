@@ -4,14 +4,14 @@
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Neutros quentes e uma única cor de destaque */
-  --color-bg: #0d0d0c;
-  --color-surface: #141413;
-  --color-line: #262523;
-  --color-fg: #ebe8e3;
-  --color-muted: #9a958d;
-  --color-dim: #827d75;
-  --color-signal: #f25c26;
+  /* Grafite neutro e uma única cor de destaque: o amarelo do ipê, que floresce em Rondônia */
+  --color-bg: #0e0f10;
+  --color-surface: #16171a;
+  --color-line: #26282c;
+  --color-fg: #ececea;
+  --color-muted: #a0a2a6;
+  --color-dim: #85888d;
+  --color-signal: #e9b824;
 
   --animate-pan: pan 9s ease-in-out 0.6s infinite alternate;
   @keyframes pan {

@@ -56,16 +56,11 @@ export default function Nav() {
         setOpen((o) => !o);
       }
       if (e.key === "Escape") setOpen(false);
-      // Atalhos: 1-4 seções, 0 topo, / terminal (ignorados enquanto se digita)
+      // Atalhos: 1-4 seções, 0 topo (ignorados enquanto se digita)
       const el = e.target as HTMLElement;
       if (e.metaKey || e.ctrlKey || e.altKey || el.closest("input, textarea, [contenteditable]")) return;
       if (/^[1-4]$/.test(e.key)) go(sections[Number(e.key) - 1].id);
       if (e.key === "0") window.scrollTo({ top: 0, behavior: "smooth" });
-      if (e.key === "/") {
-        e.preventDefault();
-        go("contato");
-        setTimeout(() => document.getElementById("tty")?.focus({ preventScroll: true }), 700);
-      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

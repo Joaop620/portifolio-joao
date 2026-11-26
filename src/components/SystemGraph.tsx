@@ -118,7 +118,7 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
     let raf = 0, visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(canvas);
-    const FG = "#ebe8e3", MUTED = "#9a958d", SIGNAL = "#f25c26";
+    const FG = "#ececea", MUTED = "#a0a2a6", SIGNAL = "#e9b824";
 
     const step = () => {
       // Repulsão
