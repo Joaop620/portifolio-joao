@@ -25,8 +25,8 @@ export function About() {
               <img
                 src={`${BASE}/joao.webp`}
                 alt="Retrato de João Crestani"
-                width={704}
-                height={880}
+                width={760}
+                height={950}
                 loading="lazy"
                 decoding="async"
                 className="mt-10 aspect-[4/5] w-full max-w-[300px] border border-line object-cover sm:max-w-[360px]"
