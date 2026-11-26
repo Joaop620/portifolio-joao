@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { profile } from "@/data/profile";
-import { BASE, subsolar } from "@/lib";
+import { BASE, distanceKm, subsolar } from "@/lib";
 import { telemetry } from "@/telemetry";
 
 const R = 1;
@@ -227,6 +227,80 @@ export default function Globe() {
       globe.add(new THREE.Line(g, arcMat));
     }
 
+    // ISS ao vivo (api.wheretheiss.at): posição a cada 5 s e trajetória de ±45 min
+    const ISS_R = R * 1.066; // 420 km de altitude em escala
+    const issPos = new THREE.Vector3();
+    const issTarget = new THREE.Vector3();
+    let issReady = false;
+    const issMesh = new THREE.Points(
+      new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0], 3)),
+      new THREE.PointsMaterial({ color: 0xffffff, size: 5 * dpr, sizeAttenuation: false }),
+    );
+    issMesh.visible = false;
+    globe.add(issMesh);
+    const trackMat = new THREE.ShaderMaterial({
+      vertexShader: arcVert,
+      fragmentShader: /* glsl */ `
+        varying float vT;
+        void main() {
+          float a = vT < 0.5 ? vT * 2.0 : (1.0 - vT) * 2.0;
+          float dash = step(0.4, fract(vT * 90.0));
+          gl_FragColor = vec4(vec3(0.95), (0.08 + 0.35 * a) * dash);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+    });
+    const track = new THREE.Line(new THREE.BufferGeometry(), trackMat);
+    globe.add(track);
+    anchors.push(issPos);
+
+    const slerpLatLon = (a: THREE.Vector3, b: THREE.Vector3, t: number) => {
+      const om = a.angleTo(b) || 1e-6;
+      return a.clone().multiplyScalar(Math.sin((1 - t) * om)).add(b.clone().multiplyScalar(Math.sin(t * om))).divideScalar(Math.sin(om));
+    };
+    let issTimer = 0, trackTimer = 0;
+    const pollIss = async () => {
+      try {
+        const r = await fetch("https://api.wheretheiss.at/v1/satellites/25544");
+        if (!r.ok) throw 0;
+        const d = await r.json();
+        issTarget.copy(toVec(d.latitude, d.longitude, ISS_R));
+        if (!issReady) issPos.copy(issTarget);
+        issReady = true;
+        issMesh.visible = true;
+        telemetry.set({ iss: { lat: d.latitude, lon: d.longitude, alt: d.altitude, vel: d.velocity } });
+      } catch {}
+    };
+    const pollTrack = async () => {
+      try {
+        const now = Math.floor(Date.now() / 1000);
+        const ts = Array.from({ length: 10 }, (_, i) => now - 2700 + i * 600);
+        const r = await fetch(`https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps=${ts.join(",")}`);
+        if (!r.ok) throw 0;
+        const arr: { latitude: number; longitude: number }[] = await r.json();
+        const ctrl = arr.map((p) => toVec(p.latitude, p.longitude, 1).normalize());
+        const pos: number[] = [], tt: number[] = [];
+        const seg = 24;
+        for (let i = 0; i < ctrl.length - 1; i++) {
+          for (let j = 0; j < seg; j++) {
+            const v = slerpLatLon(ctrl[i], ctrl[i + 1], j / seg).multiplyScalar(ISS_R);
+            pos.push(v.x, v.y, v.z);
+            tt.push((i + j / seg) / (ctrl.length - 1));
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute("t", new THREE.Float32BufferAttribute(tt, 1));
+        track.geometry.dispose();
+        track.geometry = g;
+      } catch {}
+    };
+    pollIss();
+    pollTrack();
+    issTimer = window.setInterval(pollIss, 5000);
+    trackTimer = window.setInterval(pollTrack, 300000);
+
     // Orientação inicial: Atlântico Sul / América do Sul de frente
     const rot = { yaw: THREE.MathUtils.degToRad(-90 - -40), pitch: THREE.MathUtils.degToRad(8), vYaw: 0, vPitch: 0 };
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -298,6 +372,15 @@ export default function Globe() {
 
       const t = clock.elapsedTime;
       arcMat.uniforms.uTime.value = t;
+      if (issReady) {
+        issPos.lerp(issTarget, 0.04);
+        issPos.setLength(ISS_R);
+        (issMesh.geometry.attributes.position as THREE.BufferAttribute).setXYZ(0, issPos.x, issPos.y, issPos.z);
+        issMesh.geometry.attributes.position.needsUpdate = true;
+      }
+      // Aproximação inicial da câmera
+      const intro = reduced ? 1 : Math.min(t / 2.2, 1);
+      camera.position.z = 4.2 + (1 - (1 - Math.pow(1 - intro, 4))) * 5;
       for (const r of rings) {
         const k = (t * 0.6) % 1;
         r.scale.setScalar(1 + k * 3);
@@ -316,7 +399,7 @@ export default function Globe() {
         const facing = tmp.clone().normalize().dot(camera.position.clone().normalize());
         tmp.project(camera);
         node.style.transform = `translate(${((tmp.x + 1) / 2) * w}px, ${((1 - tmp.y) / 2) * h}px)`;
-        node.style.opacity = facing > 0.15 ? "1" : "0";
+        node.style.opacity = facing > 0.15 && (i < anchors.length - 1 || issReady) ? "1" : "0";
       });
 
       frames++;
@@ -332,6 +415,8 @@ export default function Globe() {
     return () => {
       cancelAnimationFrame(raf);
       clearInterval(sunTimer);
+      clearInterval(issTimer);
+      clearInterval(trackTimer);
       ro.disconnect();
       io.disconnect();
       el.removeEventListener("pointerdown", down);
@@ -342,7 +427,14 @@ export default function Globe() {
     };
   }, []);
 
-  const tags = [{ code: "JPR", label: "Base" }, ...profile.connections.map((c) => ({ code: "VCT", label: c.project }))];
+  const tags = [
+    { code: "JPR", label: "Base" },
+    ...profile.connections.map((c) => ({
+      code: "VCT",
+      label: `${c.project} · ${Math.round(distanceKm([profile.geo.lat, profile.geo.lon], [c.lat, c.lon])).toLocaleString("pt-BR")} km`,
+    })),
+    { code: "ISS", label: "ao vivo · 420 km" },
+  ];
 
   return (
     <div ref={wrap} className="absolute inset-0 cursor-grab" aria-label="Globo interativo mostrando Ji-Paraná e a linha dia/noite atual">

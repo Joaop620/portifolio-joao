@@ -9,6 +9,7 @@ export type Telemetry = {
   loadMs?: number;
   viewport?: string;
   visitorTz?: string;
+  iss?: { lat: number; lon: number; alt: number; vel: number };
 };
 
 let state: Telemetry = {};

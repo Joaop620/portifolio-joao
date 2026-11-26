@@ -4,11 +4,13 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { projects } from "@/data/profile";
 import SystemGraph from "./SystemGraph";
+import { ago, useRepos } from "@/github";
 import { Corners, Scramble } from "./ui";
 
 export default function Projects() {
   const [active, setActive] = useState<number | null>(null);
   const techs = new Set(projects.flatMap((p) => p.stack)).size;
+  const repos = useRepos();
 
   return (
     <section id="projetos" className="scroll-mt-14 border-t border-line">
@@ -41,6 +43,8 @@ export default function Projects() {
           <ul className="bg-bg" onMouseLeave={() => setActive(null)}>
             {projects.map((p, i) => {
               const on = active === i;
+              const live = repos?.get(p.repo.toLowerCase());
+              const fresh = live && Date.now() - new Date(live.pushed_at).getTime() < 14 * 86400000;
               return (
                 <li key={p.repo} className="border-b border-line last:border-b-0">
                   <a
@@ -56,6 +60,7 @@ export default function Projects() {
                       <span className={`flex-1 font-medium tracking-tight transition-colors ${active !== null && !on ? "text-muted" : "text-fg"}`}>
                         {p.title}
                       </span>
+                      {fresh && <span className="font-mono text-[10px] text-signal uppercase">ativo</span>}
                       <span className="font-mono text-[11px] text-dim">{p.year}</span>
                     </div>
                     <AnimatePresence initial={false}>
@@ -69,7 +74,8 @@ export default function Projects() {
                         >
                           <p className="pt-2 text-sm leading-relaxed text-muted">{p.description}</p>
                           <p className="pt-2 font-mono text-[10px] text-dim uppercase">
-                            {p.type} · {p.stack.join(" / ")} · <span className="text-signal">abrir ↗</span>
+                            {p.type} · {p.stack.join(" / ")}
+                            {live && <> · push {ago(live.pushed_at)}</>} · <span className="text-signal">abrir ↗</span>
                           </p>
                         </motion.div>
                       )}

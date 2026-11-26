@@ -32,7 +32,7 @@ export function About() {
   return (
     <section id="sobre" className="scroll-mt-14 border-t border-line">
       <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-20 sm:px-8 md:py-28 lg:grid-cols-[1fr_1.4fr]">
-        <Head index="02" label="Sobre" title="Análise + código" />
+        <Head index="03" label="Sobre" title="Análise + código" />
         <div className="lg:pt-10">
           <Reveal>
             <p className="text-2xl leading-snug tracking-[-0.02em] sm:text-3xl">
@@ -80,7 +80,7 @@ export function ConsoleSection() {
     <section id="console" className="scroll-mt-14 border-t border-line">
       <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-20 sm:px-8 md:py-28 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <Head index="03" label="Contato" title="Fale comigo" />
+          <Head index="04" label="Contato" title="Fale comigo" />
           <p className="max-w-sm leading-relaxed text-muted">
             Use o console ao lado para navegar pelo portfólio, consultar meus repositórios em tempo real ou ver como falar comigo.
             Para orçamentos, digite <span className="font-mono text-fg">contato</span>.
@@ -115,7 +115,9 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto grid max-w-[1400px] gap-2 px-4 py-6 font-mono text-[10px] text-dim uppercase sm:grid-cols-4 sm:px-8">
         <p>© {new Date().getFullYear()} {profile.short}</p>
-        <p>{profile.coords}</p>
+        <p className="hidden md:block">
+          <kbd className="text-muted">1–4</kbd> seções · <kbd className="text-muted">/</kbd> console · <kbd className="text-muted">⌘K</kbd> busca
+        </p>
         <p>build {COMMIT}</p>
         <a href={profile.links.source} target="_blank" rel="noreferrer" className="hover:text-fg sm:text-right">
           código-fonte ↗

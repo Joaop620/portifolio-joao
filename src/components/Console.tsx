@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { profile, projects, stack } from "@/data/profile";
 import { fmtLat, fmtLon, subsolar, sunElevation } from "@/lib";
 import { useTelemetry } from "@/telemetry";
+import { ago, fetchActivity } from "@/github";
 import { Corners } from "./ui";
 
 type Out = { kind: "in" | "out" | "err" | "link"; text: string; href?: string };
@@ -18,6 +19,8 @@ const COMMANDS: Record<string, string> = {
   "abrir <n>": "abre o projeto número n",
   stack: "tecnologias",
   repos: "busca meus repositórios no GitHub agora (API pública)",
+  log: "últimos commits públicos",
+  iss: "posição da Estação Espacial agora",
   contato: "formas de contato",
   sol: "posição do Sol em Ji-Paraná agora",
   sistema: "dados da sua sessão",
@@ -125,6 +128,37 @@ export default function Console() {
         }
         return;
       }
+      case "log": {
+        setBusy(true);
+        try {
+          const { commits } = await fetchActivity();
+          if (!commits.length) print(out("nenhum commit público recente"));
+          else
+            print(
+              ...commits.slice(0, 12).map((c) => ({
+                kind: "link" as const,
+                text: `${c.sha.slice(0, 7)}  ${pad(c.repo, 22)}${c.message.slice(0, 48)}  (${ago(c.date)})`,
+                href: `https://github.com/${profile.handle}/${c.repo}/commit/${c.sha}`,
+              })),
+            );
+        } catch (e) {
+          print({ kind: "err", text: `falha ao consultar a API: ${(e as Error).message}` });
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
+      case "iss":
+        return print(
+          ...(t.iss
+            ? [
+                out(`latitude    ${fmtLat(t.iss.lat)}`),
+                out(`longitude   ${fmtLon(t.iss.lon)}`),
+                out(`altitude    ${t.iss.alt.toFixed(1)} km`),
+                out(`velocidade  ${Math.round(t.iss.vel).toLocaleString("pt-BR")} km/h`),
+              ]
+            : [{ kind: "err" as const, text: "sem dados da ISS no momento" }]),
+        );
       case "clear":
         return setLines([]);
       case "sudo":
@@ -213,7 +247,7 @@ export default function Console() {
         </form>
       </div>
       <div className="flex flex-wrap gap-px border-t border-line bg-line">
-        {["help", "projetos", "repos", "sol", "contato"].map((c) => (
+        {["help", "projetos", "log", "iss", "contato"].map((c) => (
           <button
             key={c}
             onClick={(e) => {

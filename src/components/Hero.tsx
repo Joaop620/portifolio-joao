@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { profile, projects } from "@/data/profile";
-import { distanceKm, fmtLat, fmtLon, subsolar, sunElevation } from "@/lib";
+import { fmtLat, fmtLon, subsolar, sunElevation } from "@/lib";
 import { useTelemetry } from "@/telemetry";
 import Globe from "./Globe";
 import LocalTime from "./LocalTime";
@@ -39,8 +39,6 @@ function Cell({ k, children, className = "" }: { k: string; children: React.Reac
 export default function Hero() {
   const t = useTelemetry();
   const sun = useSun();
-  const c = profile.connections[0];
-  const km = c ? Math.round(distanceKm([profile.geo.lat, profile.geo.lon], [c.lat, c.lon])) : 0;
   const phase = !sun ? "--" : sun.el > 6 ? "dia" : sun.el > -6 ? "crepúsculo" : "noite";
 
   return (
@@ -107,15 +105,23 @@ export default function Hero() {
           {sun ? `${sun.el.toFixed(1)}° · ${phase}` : "--"}
         </Cell>
         <Cell k="Ponto subsolar">{sun ? `${fmtLat(sun.lat)} ${fmtLon(sun.lon)}` : "--"}</Cell>
-        <Cell k="JPR → VCT">{km.toLocaleString("pt-BR")} km</Cell>
+        <Cell k="ISS · ao vivo" className="hidden sm:block">
+          {t.iss ? (
+            <>
+              {fmtLat(t.iss.lat)} {fmtLon(t.iss.lon)}
+            </>
+          ) : (
+            "conectando…"
+          )}
+        </Cell>
         <Cell k="Build" className="hidden sm:block">
-          {COMMIT} <span className="text-dim">{BUILT.slice(0, 10)}</span>
+          {COMMIT} <span className="text-dim">{BUILT.slice(8, 10)}/{BUILT.slice(5, 7)}</span>
         </Cell>
         <Cell k="GPU" className="hidden sm:block">
           <span title={t.gpu}>{t.gpu ?? "--"}</span>
         </Cell>
         <Cell k="Render" className="hidden sm:block">
-          {t.fps ?? "--"} fps · {t.points ? t.points.toLocaleString("pt-BR") : "--"} pts
+          {t.fps ?? "--"} fps <span className="text-dim">{t.points ? `${(t.points / 1000).toFixed(1)}k pts` : ""}</span>
         </Cell>
         <Cell k="Status" className="hidden sm:block">
           <span className="text-signal">●</span> {profile.available ? "disponível" : "agenda fechada"}

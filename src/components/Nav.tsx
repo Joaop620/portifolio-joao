@@ -7,6 +7,7 @@ import LocalTime from "./LocalTime";
 
 const sections = [
   { id: "projetos", label: "Sistemas" },
+  { id: "atividade", label: "Atividade" },
   { id: "sobre", label: "Sobre" },
   { id: "console", label: "Console" },
 ];
@@ -19,10 +20,27 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  const [current, setCurrent] = useState<string | null>(null);
+
+  // Seção visível no momento
+  useEffect(() => {
+    const els = sections.map((s) => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setCurrent(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    const top = () => window.scrollY < window.innerHeight * 0.5 && setCurrent(null);
+    window.addEventListener("scroll", top, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", top);
+    };
+  }, []);
 
   const cmds: Cmd[] = useMemo(
     () => [
-      ...sections.map((s) => ({ label: s.label, group: "Seção", run: () => go(s.id) })),
+      ...sections.map((s, i) => ({ label: s.label, group: `Seção · ${i + 1}`, run: () => go(s.id) })),
       ...projects.map((p) => ({ label: p.title, group: "Projeto", run: () => window.open(p.repo, "_blank") })),
       { label: "GitHub", group: "Link", run: () => window.open(profile.links.github, "_blank") },
       { label: "Código-fonte deste site", group: "Link", run: () => window.open(profile.links.source, "_blank") },
@@ -39,6 +57,16 @@ export default function Nav() {
         setOpen((o) => !o);
       }
       if (e.key === "Escape") setOpen(false);
+      // Atalhos: 1-4 seções, 0 topo, / console (ignorados enquanto se digita)
+      const el = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey || el.closest("input, textarea, [contenteditable]")) return;
+      if (/^[1-4]$/.test(e.key)) go(sections[Number(e.key) - 1].id);
+      if (e.key === "0") window.scrollTo({ top: 0, behavior: "smooth" });
+      if (e.key === "/") {
+        e.preventDefault();
+        go("console");
+        setTimeout(() => document.getElementById("tty")?.focus({ preventScroll: true }), 700);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -63,8 +91,14 @@ export default function Nav() {
           <ul className="hidden items-center gap-7 md:flex">
             {sections.map((s, i) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="text-sm text-muted transition-colors hover:text-fg">
-                  <span className="mr-1.5 font-mono text-[11px] text-dim">{String(i + 1).padStart(2, "0")}</span>
+                <a
+                  href={`#${s.id}`}
+                  aria-current={current === s.id ? "location" : undefined}
+                  className={`text-sm transition-colors hover:text-fg ${current === s.id ? "text-fg" : "text-muted"}`}
+                >
+                  <span className={`mr-1.5 font-mono text-[11px] ${current === s.id ? "text-signal" : "text-dim"}`}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                   {s.label}
                 </a>
               </li>

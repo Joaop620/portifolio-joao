@@ -5,7 +5,10 @@ import { profile } from "@/data/profile";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
+const SITE = "https://portifolio-joao-zeta.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: `${profile.short} · ${profile.role}`,
   description: `${profile.role} em ${profile.city}. Sites e sistemas web.`,
   authors: [{ name: profile.name, url: profile.links.github }],
@@ -15,7 +18,10 @@ export const metadata: Metadata = {
     description: `${profile.role} em ${profile.city}.`,
     type: "website",
     locale: "pt_BR",
+    url: SITE,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "João Crestani: globo com Ji-Paraná marcado e painel de telemetria" }],
   },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
 };
 
 export const viewport: Viewport = {
