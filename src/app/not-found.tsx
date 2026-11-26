@@ -2,22 +2,15 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-dvh flex-col justify-between p-6 font-mono text-xs sm:p-10">
-      <p className="text-dim">ERRO 404 · ROTA NÃO MAPEADA</p>
-      <div>
-        <p className="text-[clamp(5rem,22vw,18rem)] leading-[0.8] font-medium tracking-[-0.06em] text-fg" style={{ fontFamily: "var(--font-sans)" }}>
-          404<span className="text-signal">.</span>
-        </p>
-        <p className="mt-8 max-w-md text-sm text-muted" style={{ fontFamily: "var(--font-sans)" }}>
-          Essas coordenadas não existem neste sistema. O conteúdo pode ter sido movido ou o endereço está incorreto.
-        </p>
-      </div>
-      <div className="flex items-center justify-between border-t border-line pt-4 text-muted">
-        <span>00°00′N 00°00′E · null island</span>
-        <Link href="/" className="text-fg hover:text-signal">
-          voltar à base ↗
-        </Link>
-      </div>
+    <main className="mx-auto flex min-h-dvh max-w-[1400px] flex-col justify-center px-4 sm:px-8">
+      <p className="text-sm text-muted">Erro 404</p>
+      <h1 className="mt-4 text-[clamp(3rem,10vw,8rem)] leading-[0.9] font-medium tracking-[-0.04em]">
+        Página não encontrada<span className="text-signal">.</span>
+      </h1>
+      <p className="mt-6 max-w-md text-muted">O endereço pode estar errado ou o conteúdo mudou de lugar.</p>
+      <Link href="/" className="mt-10 w-fit border-b border-line pb-1 text-fg transition-colors hover:border-signal">
+        Voltar para o início
+      </Link>
     </main>
   );
 }

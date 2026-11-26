@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
 import { profile } from "@/data/profile";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
@@ -9,12 +11,12 @@ const SITE = "https://portifolio-joao-zeta.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: `${profile.short} · ${profile.role}`,
+  title: `${profile.short}, ${profile.role.toLowerCase()}`,
   description: `${profile.role} em ${profile.city}. Sites e sistemas web.`,
   authors: [{ name: profile.name, url: profile.links.github }],
   keywords: ["João Crestani", "desenvolvedor web", "analista de sistemas", "Ji-Paraná", "Rondônia", "Next.js", "React", "TypeScript"],
   openGraph: {
-    title: `${profile.short} · ${profile.role}`,
+    title: `${profile.short}, ${profile.role.toLowerCase()}`,
     description: `${profile.role} em ${profile.city}.`,
     type: "website",
     locale: "pt_BR",
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#0d0d0c",
   colorScheme: "dark",
 };
 
@@ -40,7 +42,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="pt-BR">
       <body className="min-h-dvh bg-bg text-fg">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <SmoothScroll />

@@ -23,14 +23,6 @@ export const profile = {
   },
 };
 
-// Paleta de destaque do site
-export const palette = {
-  signal: "#ff5a1f", // laranja: base, ações principais
-  sky: "#4d8dff", // azul: lado noturno do globo, links
-  mint: "#2fe0b5", // verde-água: ISS, console
-  sun: "#ffc23d", // âmbar: Sol, terminador
-  lime: "#b6f04a", // verde-limão: atividade
-};
 
 export type Project = {
   slug: string;
@@ -43,7 +35,6 @@ export type Project = {
   repo: string;
   live?: string;
   image?: string; // captura de página inteira em /public/projects
-  color: string; // cor da marca do próprio projeto
   featured?: boolean;
 };
 
@@ -62,7 +53,6 @@ export const projects: Project[] = [
     repo: gh("respirartes-site"),
     live: "https://respirartes.com",
     image: "/projects/respirartes.webp",
-    color: "#e0432b",
     featured: true,
   },
   {
@@ -77,7 +67,6 @@ export const projects: Project[] = [
     repo: gh("site-jua-agency"),
     live: "https://juagency.com.br",
     image: "/projects/jua-agency.webp",
-    color: "#b26bff",
     featured: true,
   },
   {
@@ -92,7 +81,6 @@ export const projects: Project[] = [
     repo: gh("cantinho-da-agonia"),
     live: "https://cantinhoagonia.vercel.app",
     image: "/projects/cantinho-da-agonia.webp",
-    color: "#d4a94e",
   },
   {
     slug: "chacara-divina-luz",
@@ -106,7 +94,6 @@ export const projects: Project[] = [
     repo: gh("chacara-divina-luz"),
     live: "https://chacara-divina-luz.vercel.app",
     image: "/projects/chacara-divina-luz.webp",
-    color: "#e3a83a",
   },
   {
     slug: "lua-design",
@@ -119,7 +106,6 @@ export const projects: Project[] = [
     repo: gh("lua-design-portfolio"),
     live: "https://www.luadesign.com",
     image: "/projects/lua-design.webp",
-    color: "#ff2e86",
   },
   {
     slug: "organofamiliar",
@@ -131,7 +117,6 @@ export const projects: Project[] = [
     repo: gh("OrganoFamiliar"),
     live: "https://organo-familiar.vercel.app",
     image: "/projects/organofamiliar.webp",
-    color: "#5b7cfa",
   },
   {
     slug: "tasksmonthly",
@@ -142,7 +127,6 @@ export const projects: Project[] = [
       "Plano de 30 dias com uma tarefa por dia, organizado em issues criadas por script via API REST do GitHub. Inclui uma API com endpoint de saúde e gerador de códigos base62 com testes.",
     stack: ["Shell", "API REST"],
     repo: gh("tasksmonthly"),
-    color: "#9be15d",
   },
   {
     slug: "todo",
@@ -153,7 +137,6 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "Tailwind CSS"],
     repo: gh("To-Do-List"),
     live: "https://to-do-list-joao.vercel.app",
-    color: "#2fe0b5",
   },
   {
     slug: "calculadora-angular",
@@ -163,7 +146,6 @@ export const projects: Project[] = [
     description: "Primeiro projeto em Angular: componentes, bindings e estado.",
     stack: ["Angular", "TypeScript"],
     repo: gh("calculadora-angular"),
-    color: "#ff4d6d",
   },
 ];
 

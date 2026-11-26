@@ -6,10 +6,10 @@ import { profile, projects } from "@/data/profile";
 import LocalTime from "./LocalTime";
 
 const sections = [
-  { id: "projetos", label: "Projetos", color: "#ff5a1f" },
-  { id: "atividade", label: "Atividade", color: "#b6f04a" },
-  { id: "sobre", label: "Sobre", color: "#4d8dff" },
-  { id: "console", label: "Console", color: "#2fe0b5" },
+  { id: "projetos", label: "Projetos" },
+  { id: "atividade", label: "Atividade" },
+  { id: "sobre", label: "Sobre" },
+  { id: "contato", label: "Contato" },
 ];
 
 type Cmd = { label: string; group: string; run: () => void };
@@ -40,8 +40,8 @@ export default function Nav() {
 
   const cmds: Cmd[] = useMemo(
     () => [
-      ...sections.map((s, i) => ({ label: s.label, group: `Seção · ${i + 1}`, run: () => go(s.id) })),
-      ...projects.map((p) => ({ label: p.title, group: "Projeto", run: () => window.open(p.repo, "_blank") })),
+      ...sections.map((s) => ({ label: s.label, group: "Seção", run: () => go(s.id) })),
+      ...projects.map((p) => ({ label: p.title, group: "Projeto", run: () => window.open(p.live ?? p.repo, "_blank") })),
       { label: "GitHub", group: "Link", run: () => window.open(profile.links.github, "_blank") },
       { label: "Código-fonte deste site", group: "Link", run: () => window.open(profile.links.source, "_blank") },
     ],
@@ -57,14 +57,14 @@ export default function Nav() {
         setOpen((o) => !o);
       }
       if (e.key === "Escape") setOpen(false);
-      // Atalhos: 1-4 seções, 0 topo, / console (ignorados enquanto se digita)
+      // Atalhos: 1-4 seções, 0 topo, / terminal (ignorados enquanto se digita)
       const el = e.target as HTMLElement;
       if (e.metaKey || e.ctrlKey || e.altKey || el.closest("input, textarea, [contenteditable]")) return;
       if (/^[1-4]$/.test(e.key)) go(sections[Number(e.key) - 1].id);
       if (e.key === "0") window.scrollTo({ top: 0, behavior: "smooth" });
       if (e.key === "/") {
         e.preventDefault();
-        go("console");
+        go("contato");
         setTimeout(() => document.getElementById("tty")?.focus({ preventScroll: true }), 700);
       }
     };
@@ -89,28 +89,25 @@ export default function Nav() {
             {profile.short}
           </a>
           <ul className="hidden items-center gap-7 md:flex">
-            {sections.map((s, i) => (
+            {sections.map((s) => (
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
                   aria-current={current === s.id ? "location" : undefined}
-                  className={`text-sm transition-colors hover:text-fg ${current === s.id ? "text-fg" : "text-muted"}`}
+                  className={`border-b pb-0.5 text-sm transition-colors hover:text-fg ${current === s.id ? "border-signal text-fg" : "border-transparent text-muted"}`}
                 >
-                  <span className="mr-1.5 font-mono text-[11px]" style={{ color: current === s.id ? s.color : undefined }}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
                   {s.label}
                 </a>
               </li>
             ))}
           </ul>
           <div className="flex items-center gap-4">
-            <span className="hidden font-mono text-xs text-muted sm:inline">
-              JPR <LocalTime />
+            <span className="hidden text-sm text-muted sm:inline">
+              Ji-Paraná, <LocalTime />
             </span>
             <button
               onClick={() => setOpen(true)}
-              className="flex h-8 items-center gap-2 rounded-md border border-line px-2.5 font-mono text-xs text-muted transition-colors hover:border-muted hover:text-fg"
+              className="flex h-8 items-center gap-2 border border-line px-2.5 font-mono text-xs text-muted transition-colors hover:border-muted hover:text-fg"
               aria-label="Abrir busca"
             >
               <kbd>⌘K</kbd>

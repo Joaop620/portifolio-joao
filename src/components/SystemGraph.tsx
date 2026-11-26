@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { projects, stack, palette } from "@/data/profile";
+import { projects } from "@/data/profile";
 
 type Node = { id: string; kind: "p" | "t"; label: string; x: number; y: number; vx: number; vy: number; pi?: number; fixed?: boolean };
 
@@ -22,7 +22,6 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
     let w = 0, h = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const sans = getComputedStyle(document.body).fontFamily;
-    const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono") || "monospace";
 
     const techs = Array.from(new Set(projects.flatMap((p) => p.stack)));
     const nodes: Node[] = [
@@ -119,13 +118,7 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
     let raf = 0, visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(canvas);
-    // Cor de cada nó: projetos com a cor da própria marca, tecnologias pela categoria
-    const groupColor = [palette.sky, palette.mint, palette.sun, palette.lime];
-    const techColor = (label: string) => {
-      const g = stack.findIndex((x) => x.items.some((i) => i.toLowerCase() === label.toLowerCase()));
-      return g >= 0 ? groupColor[g] : "#8b91a3";
-    };
-    const colorOf = (n: Node) => (n.kind === "p" ? projects[n.pi!].color : techColor(n.label));
+    const FG = "#ebe8e3", MUTED = "#9a958d", SIGNAL = "#f25c26";
 
     const step = () => {
       // Repulsão
@@ -168,9 +161,9 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
 
       for (const [a, b] of edges) {
         const on = focus && lit.has(a) && lit.has(b) && (a === focus || b === focus);
-        ctx.globalAlpha = on ? 0.95 : focus ? 0.05 : 0.16;
-        ctx.strokeStyle = colorOf(a);
-        ctx.lineWidth = on ? 1.4 : 1;
+        ctx.globalAlpha = on ? 0.9 : focus ? 0.05 : 0.14;
+        ctx.strokeStyle = on ? SIGNAL : FG;
+        ctx.lineWidth = on ? 1.3 : 1;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -182,34 +175,24 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
       for (const n of nodes) {
         const on = !focus || lit.has(n);
         const alpha = on ? 1 : 0.22;
-        const c = colorOf(n);
+        const hot = !!focus && lit.has(n);
         ctx.globalAlpha = alpha;
         if (n.kind === "p") {
-          const s = n === focus ? 10 : 7;
-          if (n === focus) {
-            ctx.globalAlpha = 0.25;
-            ctx.fillStyle = c;
-            ctx.fillRect(n.x - 9, n.y - 9, 18, 18);
-            ctx.globalAlpha = 1;
-          }
-          ctx.fillStyle = c;
+          const s = n === focus ? 9 : 7;
+          ctx.fillStyle = n === focus ? SIGNAL : FG;
           ctx.fillRect(n.x - s / 2, n.y - s / 2, s, s);
-          ctx.font = `500 12px ${sans}`;
-          ctx.fillStyle = "#eceef4";
+          ctx.font = `500 13px ${sans}`;
+          ctx.fillStyle = FG;
           ctx.fillText(n.label, n.x + 11, n.y);
         } else {
-          ctx.strokeStyle = c;
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = hot ? SIGNAL : MUTED;
+          ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 4, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, 3.5, 0, Math.PI * 2);
           ctx.stroke();
-          if (focus && lit.has(n)) {
-            ctx.fillStyle = c;
-            ctx.fill();
-          }
-          ctx.font = `10px ${mono}, monospace`;
-          ctx.fillStyle = c;
-          ctx.fillText(n.label.toUpperCase(), n.x + 9, n.y);
+          ctx.font = `12px ${sans}`;
+          ctx.fillStyle = hot ? FG : MUTED;
+          ctx.fillText(n.label, n.x + 9, n.y);
         }
         ctx.globalAlpha = 1;
       }
