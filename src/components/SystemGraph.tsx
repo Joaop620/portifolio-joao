@@ -15,6 +15,9 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
   activeRef.current = active;
   const cb = useRef(onActive);
   cb.current = onActive;
+  // Acorda a animação de fora (quando o destaque muda pela lista)
+  const wakeRef = useRef<() => void>(() => {});
+  useEffect(() => wakeRef.current(), [active]);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -201,18 +204,41 @@ export default function SystemGraph({ active, onActive }: { active: number | nul
     // Pré-aquecimento da simulação para não abrir "explodindo"
     for (let i = 0; i < 260; i++) step();
 
+    // Só anima enquanto algo muda: depois de acomodado, o grafo fica parado até a próxima interação
+    // budget: quadros restantes. Cada interação renova; sem interação, para em ~4 s no máximo
+    let budget = 0;
     const loop = () => {
-      raf = requestAnimationFrame(loop);
+      raf = 0;
       if (!visible) return;
       step();
       draw();
+      const energy = nodes.reduce((a, n) => a + Math.abs(n.vx) + Math.abs(n.vy), 0) / nodes.length;
+      budget = drag ? 240 : energy < 0.01 ? Math.min(budget, 1) - 1 : budget - 1;
+      if (budget > 0) raf = requestAnimationFrame(loop);
     };
-    loop();
+    const wake = () => {
+      budget = 240;
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    wakeRef.current = wake;
+    canvas.addEventListener("pointermove", wake);
+    canvas.addEventListener("pointerdown", wake);
+    canvas.addEventListener("pointerleave", wake);
+    const io2 = new IntersectionObserver(([e]) => e.isIntersecting && wake());
+    io2.observe(canvas);
+    window.addEventListener("resize", wake);
+    wake();
 
     return () => {
       cancelAnimationFrame(raf);
+      wakeRef.current = () => {};
       ro.disconnect();
       io.disconnect();
+      io2.disconnect();
+      window.removeEventListener("resize", wake);
+      canvas.removeEventListener("pointermove", wake);
+      canvas.removeEventListener("pointerdown", wake);
+      canvas.removeEventListener("pointerleave", wake);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointerup", onUp);

@@ -1,3 +1,6 @@
+/** Endereço público do site (usado em sitemap, canônicos e dados estruturados). */
+export const SITE = "https://portifolio-joao-zeta.vercel.app";
+
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /** Ponto subsolar (lat/lon em graus) para um instante. Precisão ~0.5°, suficiente para o terminador. */

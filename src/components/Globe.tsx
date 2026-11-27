@@ -103,8 +103,11 @@ export default function Globe() {
     } catch {
       return;
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // 1,5× já fica nítido num globo de pontos e custa bem menos que 2× ou 3× em celulares
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
+    let lowered = false;
+    const labelWidths: number[] = [];
     renderer.setClearColor(0x000000, 0);
     el.appendChild(renderer.domElement);
     renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y";
@@ -333,6 +336,7 @@ export default function Globe() {
     window.addEventListener("pointerup", up);
 
     const resize = () => {
+      labelWidths.length = 0;
       const w = el.clientWidth, h = el.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
@@ -354,14 +358,22 @@ export default function Globe() {
     const sunTimer = setInterval(updateSun, 30000);
 
     const clock = new THREE.Clock();
-    let frames = 0, acc = 0, raf = 0;
+    let frames = 0, acc = 0, raf = 0, slow = 0, since = 0;
+    // Aparelhos modestos ou em economia de dados: 30 quadros por segundo bastam para a rotação lenta
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const modest = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || !!nav.connection?.saveData;
+    let minFrame = modest ? 1 / 30 : 0;
     const tmp = new THREE.Vector3();
     const camDir = new THREE.Vector3();
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const raw = clock.getDelta();
       if (!visible) return;
+      since += raw;
+      if (since < minFrame) return;
+      const dt = Math.min(since, 0.05);
+      since = 0;
 
       idle += dt;
       if (!dragging) {
@@ -403,16 +415,30 @@ export default function Globe() {
         tmp.project(camera);
         const px = ((tmp.x + 1) / 2) * w;
         node.style.transform = `translate(${px}px, ${((1 - tmp.y) / 2) * h}px)`;
-        // Troca o rótulo de lado só se ele não couber à direita do ponto
-        const lw = (node.firstElementChild as HTMLElement | null)?.offsetWidth ?? 120;
-        node.dataset.side = px + lw + 24 > w ? "left" : "right";
-        node.style.opacity = facing > 0.15 && (i < anchors.length - 1 || issReady) ? "1" : "0";
+        // Troca o rótulo de lado só se ele não couber à direita do ponto.
+        // A largura é medida uma vez (ler offsetWidth a cada quadro força o navegador a recalcular o layout).
+        const lw = (labelWidths[i] ||= (node.firstElementChild as HTMLElement | null)?.offsetWidth || 120);
+        const side = px + lw + 24 > w ? "left" : "right";
+        if (node.dataset.side !== side) node.dataset.side = side;
+        const op = facing > 0.15 && (i < anchors.length - 1 || issReady) ? "1" : "0";
+        if (node.style.opacity !== op) node.style.opacity = op;
       });
 
       frames++;
       acc += dt;
       if (acc >= 0.5) {
-        telemetry.set({ fps: Math.round(frames / acc) });
+        const fps = frames / acc;
+        telemetry.set({ fps: Math.round(fps) });
+        // Aparelho com dificuldade: baixa a resolução do globo uma vez
+        slow = fps < (minFrame ? 24 : 40) ? slow + 1 : 0;
+        if (slow >= 4 && !lowered) {
+          lowered = true;
+          minFrame = 1 / 30;
+          if (dpr > 1) {
+            renderer.setPixelRatio(1);
+            resize();
+          }
+        }
         frames = 0;
         acc = 0;
       }

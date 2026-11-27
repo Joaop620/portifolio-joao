@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { profile, projects, testimonials } from "@/data/profile";
-import { BASE } from "@/lib";
+import { BASE, SITE } from "@/lib";
 import { Footer } from "@/components/Sections";
 
 const cases = projects.filter((p) => p.case);
@@ -16,9 +16,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = cases.find((x) => x.slug === slug);
   if (!p?.case) return {};
+  const title = `${p.title}, um projeto de ${profile.short}`;
   return {
-    title: `${p.title}, um projeto de ${profile.short}`,
+    title,
     description: p.case.lead,
+    alternates: { canonical: `/projetos/${p.slug}/` },
+    openGraph: {
+      title,
+      description: p.case.lead,
+      type: "article",
+      locale: "pt_BR",
+      url: `${SITE}/projetos/${p.slug}/`,
+      images: [{ url: "/og.jpg", width: 1200, height: 630 }],
+    },
   };
 }
 
@@ -31,8 +41,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const next = cases[(i + 1) % cases.length];
   const quote = testimonials.find((t) => t.project === p.slug);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: p.title,
+    description: c.lead,
+    dateCreated: p.year,
+    url: p.live ?? p.repo,
+    image: p.image ? `${SITE}${p.image}` : undefined,
+    creator: { "@type": "Person", name: profile.name, url: SITE },
+    keywords: p.stack.join(", "),
+    ...(quote && { review: { "@type": "Review", reviewBody: quote.quote, author: { "@type": "Organization", name: quote.author } } }),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
         <nav className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 sm:px-8">
           <Link href="/" className="text-sm font-medium tracking-tight">

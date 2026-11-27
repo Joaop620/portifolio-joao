@@ -25,6 +25,14 @@ Portfólio de João Paulo Crestani Ferreira, analista de sistemas e desenvolvedo
 - **Terminal** com comandos (`help`, `projetos`, `abrir <n>`, `repos`, `log`, `iss`, `sol`, `sistema`, `contato`, `build`).
 - **Vercel Web Analytics** (`@vercel/analytics`). Precisa ser ativado no painel da Vercel, em Analytics.
 
+## Desempenho, SEO e segurança
+
+- Topo animado só com CSS, para o texto aparecer sem esperar o JavaScript.
+- Globo carregado depois da página, com resolução limitada e 30 quadros por segundo em aparelhos modestos; o grafo para de animar quando os pontos se acomodam.
+- Capturas em duas larguras (640 e 960 px) com `srcset`.
+- `sitemap.xml`, `robots.txt`, endereços canônicos e dados estruturados (Person e CreativeWork).
+- `vercel.json` com cabeçalhos de segurança (CSP, HSTS, X-Frame-Options e outros) e cache de uma semana para imagens.
+
 ## Conteúdo
 
 Textos, links, projetos, estudos de caso, depoimentos e stack ficam em `src/data/profile.ts`. Para trocar o WhatsApp, gere o base64 do número com DDI (`btoa("5569...")` no console do navegador) e cole em `links.whatsapp`.

@@ -1,9 +1,7 @@
-"use client";
-
-import { motion } from "motion/react";
 import LazyGlobe from "./LazyGlobe";
 
-const ease = [0.2, 0, 0, 1] as const;
+// As animações de entrada do topo são em CSS (globals.css): rodam assim que a página pinta,
+// sem esperar o JavaScript carregar. Antes o texto ficava invisível até a hidratação.
 
 export default function Hero() {
   return (
@@ -17,20 +15,15 @@ export default function Hero() {
         <h1 className="text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.88] font-medium tracking-[-0.045em]">
           {["João", "Crestani"].map((w, i) => (
             <span key={w} className="block overflow-hidden pb-[0.05em]">
-              <motion.span className="block" initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.9, ease, delay: 0.1 + i * 0.08 }}>
+              <span className="hero-word block" style={{ animationDelay: `${0.1 + i * 0.08}s` }}>
                 {w}
                 {i === 1 && <span className="text-signal">.</span>}
-              </motion.span>
+              </span>
             </span>
           ))}
         </h1>
 
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease, delay: 0.4 }}
-          className="mt-6 max-w-md md:mt-8"
-        >
+        <div className="hero-fade mt-6 max-w-md md:mt-8" style={{ animationDelay: "0.3s" }}>
           <p className="text-base leading-relaxed text-muted sm:text-lg">
             <span className="text-fg">Analista de sistemas e desenvolvedor web</span> em Ji-Paraná, Rondônia. Faço sites e sistemas para
             projetos culturais, agências e negócios no Brasil e em Portugal.
@@ -43,17 +36,15 @@ export default function Hero() {
               Entrar em contato
             </a>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 1 }}
-        className="pointer-events-none absolute right-4 bottom-6 hidden max-w-[17rem] text-right text-xs leading-relaxed text-dim sm:right-8 md:block"
+      <p
+        style={{ animationDelay: "1s" }}
+        className="hero-fade pointer-events-none absolute right-4 bottom-6 hidden max-w-[17rem] text-right text-xs leading-relaxed text-dim sm:right-8 md:block"
       >
         A luz do globo é calculada para este momento. Em laranja, Ji-Paraná e a ligação com Viana do Castelo. Arraste para girar.
-      </motion.p>
+      </p>
     </section>
   );
 }

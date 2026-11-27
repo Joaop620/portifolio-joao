@@ -32,6 +32,10 @@ function Card({ p, live, big }: { p: Project; live?: Repo; big?: boolean }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`${BASE}${p.image}`}
+      srcSet={`${BASE}${p.image.replace(".webp", "-640.webp")} 640w, ${BASE}${p.image} 960w`}
+      sizes="(min-width: 1024px) 46vw, 100vw"
+      width={960}
+      height={600}
       alt={`Página inicial do site ${p.title}`}
       loading="lazy"
       decoding="async"
